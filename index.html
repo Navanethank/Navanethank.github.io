@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navanethan K — Applied AI, ML &amp; Data Portfolio</title>
+  <meta
+    name="description"
+    content="Portfolio of Navanethan K — Data Analyst, Machine Learning Engineer, and Full-Stack AI Builder."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top scroll progress bar -->
+  <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+  <!-- Background architecture -->
+  <div class="bg-grid-architectural" aria-hidden="true"></div>
+  <div class="hero-mesh" aria-hidden="true"></div>
+
+  <!-- Fixed Navbar -->
+  <header class="site-header" id="siteHeader">
+    <div class="site-container nav-inner">
+      <a href="#hero" class="brand" aria-label="Navanethan K Home">
+        <span>Navanethan K</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#about" data-nav="about">About</a>
+        <a href="#skills" data-nav="skills">Skills</a>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#experience" data-nav="experience">Experience</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="cmd-trigger" id="cmdOpenBtn" type="button" aria-label="Open command palette">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span>Search</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="#contact" class="magnetic-link-primary nav-cta">
+          <span>Let's talk</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <button class="theme-btn mobile-menu-btn" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="site-container hero-wrap">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-line" aria-hidden="true"></span>
+              <span>DATA ANALYTICS · MACHINE LEARNING · FULL-STACK AI</span>
+            </div>
+
+            <h1 class="hero-display font-heading">
+              <span class="hero-line-1">Navanethan K.</span>
+              <span class="text-gradient">Applied ML &amp; Data.</span>
+            </h1>
+
+            <p class="hero-summary">
+              Information Technology undergraduate building end-to-end predictive analytics,
+              explainable machine learning models, and production full-stack web apps with Python,
+              Scikit-learn, LightGBM, SHAP, FastAPI, Streamlit, and React.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#projects" class="magnetic-link-primary">
+                <span>Explore selected work</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#contact" class="magnetic-link-outline">Start a conversation</a>
+            </div>
+
+            <div class="hero-meta-links">
+              <a href="https://github.com/Navanethank" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                <span>github.com/Navanethank</span>
+              </a>
+              <a href="https://www.linkedin.com/in/navanethan-k-5445702a5" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+              <span class="meta-loc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"></path>
+                  <circle cx="12" cy="11" r="2.2"></circle>
+                </svg>
+                <span>Salem, Tamil Nadu · B.Tech IT '27</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Right architectural visual frame (replaces portrait cleanly with live telemetry) -->
+          <div class="hero-right">
+            <div class="hero-visual-frame">
+              <div class="visual-frame-head">
+                <div class="vf-dots"><span></span><span></span><span></span></div>
+                <span class="vf-tag">SYSTEM TELEMETRY · LIVE</span>
+              </div>
+
+              <div class="vf-identity">
+                <div class="vf-avatar font-heading">NK</div>
+                <div>
+                  <div class="vf-name font-heading">Navanethan K</div>
+                  <div class="vf-role">Data Analyst · ML Engineer</div>
+                </div>
+                <span class="vf-status"><span class="vf-pulse"></span>Open to roles</span>
+              </div>
+
+              <div class="vf-signal-box">
+                <div class="vf-signal-row">
+                  <span>Forecasting Engine</span>
+                  <span class="mono cyan">LightGBM P10/P50/P90</span>
+                </div>
+                <div class="vf-bar"><span style="width: 92%"></span></div>
+
+                <div class="vf-signal-row">
+                  <span>Explainable Risk</span>
+                  <span class="mono violet">Per-Applicant SHAP</span>
+                </div>
+                <div class="vf-bar"><span style="width: 88%"></span></div>
+
+                <div class="vf-signal-row">
+                  <span>Full-Stack Delivery</span>
+                  <span class="mono cyan">FastAPI · React · MongoDB</span>
+                </div>
+                <div class="vf-bar"><span style="width: 95%"></span></div>
+              </div>
+
+              <div class="vf-code">
+                <code><span class="c-muted">// verified_stack.ts</span>
+<span class="c-violet">export const</span> focus = [<span class="c-cyan">"ML"</span>, <span class="c-cyan">"Analytics"</span>, <span class="c-cyan">"GenAI"</span>];
+<span class="c-violet">export const</span> degree = <span class="c-cyan">"KCT B.Tech IT (7.2)"</span>;</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 4-column hero metrics strip -->
+        <div class="hero-metrics-bar">
+          <div class="hero-metric">
+            <span class="text-metric" id="heroRepoCount">11</span>
+            <span class="hm-label">Public GitHub repositories</span>
+            <span class="hm-sub">ML, NLP, analytics &amp; full-stack</span>
+          </div>
+          <div class="hero-metric">
+            <span class="text-metric">1,206</span>
+            <span class="hm-label">Job application records analyzed</span>
+            <span class="hm-sub">Conversion &amp; response-time funnels</span>
+          </div>
+          <div class="hero-metric">
+            <span class="text-metric">15 + SHAP</span>
+            <span class="hm-label">Credit risk feature attributions</span>
+            <span class="hm-sub">Calibrated gradient boosting + React</span>
+          </div>
+          <div class="hero-metric">
+            <span class="text-metric">7.2</span>
+            <span class="hm-label">B.Tech IT CGPA at KCT</span>
+            <span class="hm-sub">2023–2027 · Diploma CSE foundation</span>
+          </div>
+        </div>
+
+        <div class="hero-bottom-cue">
+          <a href="#about" class="cue-link">↓ Scroll to explore</a>
+          <a href="#projects" class="cue-link mono">9 CASE STUDIES →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / ABOUT -->
+    <section id="about" class="section-wrap border-t">
+      <div class="site-container">
+        <div class="two-col-split">
+          <div class="sticky-col">
+            <span class="section-kicker">01 / ABOUT</span>
+            <h2 class="text-section font-heading">Curiosity, rigor, and a bias for useful systems.</h2>
+            <p class="mono-meta">SALEM / COIMBATORE, INDIA · B.TECH IT '27</p>
+          </div>
+
+          <div class="about-body">
+            <p class="about-lead">
+              I treat predictive modeling as an engineering discipline—not an isolated notebook exercise.
+            </p>
+            <p class="about-copy">
+              I'm an Information Technology undergraduate at Kumaraguru College of Technology
+              (following a Diploma in Computer Science and Engineering at Thiagarajar Polytechnic
+              College). Across machine learning, data analytics, and full-stack web applications,
+              my focus is turning messy datasets into explainable, testable software backed by real
+              APIs, databases, and interactive dashboards.
+            </p>
+            <p class="about-tagline">Less noise. More signal.</p>
+
+            <div class="pillars-3">
+              <article class="pillar-card">
+                <span class="pillar-num">01</span>
+                <h3>Measure everything</h3>
+                <p>Precision, recall, F1, quantile uncertainty, and funnel conversion metrics come before any claim.</p>
+              </article>
+              <article class="pillar-card">
+                <span class="pillar-num">02</span>
+                <h3>Ship end-to-end</h3>
+                <p>Every model is paired with FastAPI, Flask, Streamlit, or React UIs and MongoDB or SQLite storage.</p>
+              </article>
+              <article class="pillar-card">
+                <span class="pillar-num">03</span>
+                <h3>Explain the model</h3>
+                <p>Per-applicant SHAP values, clear feature pipelines, and stakeholder-ready reports make predictions auditable.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Measured evidence strip -->
+        <div class="evidence-strip border-t">
+          <div class="evidence-head">
+            <span class="mono-sub">MEASURED EVIDENCE ACROSS REPOSITORIES</span>
+            <a href="#projects" class="mono-link">Inspect source projects ↗</a>
+          </div>
+
+          <div class="evidence-grid">
+            <button type="button" class="evidence-card" data-open-project="optisupply">
+              <span class="ev-val">17.1% WAPE</span>
+              <span class="ev-lbl">23% lower error vs moving-avg</span>
+              <span class="ev-src">OptiSupply AI ↗</span>
+            </button>
+            <button type="button" class="evidence-card" data-open-project="optisupply">
+              <span class="ev-val">5 / 5</span>
+              <span class="ev-lbl">Automated suite tests passing</span>
+              <span class="ev-src">OptiSupply AI ↗</span>
+            </button>
+            <button type="button" class="evidence-card" data-open-project="job-board">
+              <span class="ev-val">1,206</span>
+              <span class="ev-lbl">Application records profiled</span>
+              <span class="ev-src">Job Board Analytics ↗</span>
+            </button>
+            <button type="button" class="evidence-card" data-open-project="priberry">
+              <span class="ev-val">50 JDs</span>
+              <span class="ev-lbl">Ground-truth NLP skill eval</span>
+              <span class="ev-src">Priberry Eval ↗</span>
+            </button>
+            <button type="button" class="evidence-card" data-open-project="credit-risk">
+              <span class="ev-val">15 features</span>
+              <span class="ev-lbl">Per-applicant SHAP scoring</span>
+              <span class="ev-src">Credit Risk App ↗</span>
+            </button>
+            <button type="button" class="evidence-card" data-open-project="fieldsync">
+              <span class="ev-val">0 deps</span>
+              <span class="ev-lbl">Pure Python + SQLite runtime</span>
+              <span class="ev-src">FieldSync ↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / CAPABILITIES -->
+    <section id="skills" class="section-wrap border-t">
+      <div class="site-container">
+        <div class="section-header-split">
+          <div>
+            <span class="section-kicker">02 / CAPABILITIES</span>
+            <h2 class="text-section font-heading">A stack shaped by shipped systems.</h2>
+          </div>
+
+          <div class="header-right-controls">
+            <p class="header-helper">Filter by depth—cyan dots indicate tools shipped inside portfolio builds.</p>
+            <div class="pill-filter-row" id="skillTierFilters" role="tablist" aria-label="Skill tiers">
+              <button type="button" class="pill-filter active" data-tier="all">All tiers</button>
+              <button type="button" class="pill-filter" data-tier="built">Built with</button>
+              <button type="button" class="pill-filter" data-tier="working">Working knowledge</button>
+              <button type="button" class="pill-filter" data-tier="learning">Learning</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-row Horizontal Marquee -->
+        <div class="marquee-wrap" aria-hidden="true">
+          <div class="marquee-track">
+            <div class="marquee-group" id="marqueeRow1"></div>
+            <div class="marquee-group" id="marqueeRow1Dup"></div>
+          </div>
+          <div class="marquee-track marquee-reverse">
+            <div class="marquee-group" id="marqueeRow2"></div>
+            <div class="marquee-group" id="marqueeRow2Dup"></div>
+          </div>
+        </div>
+
+        <!-- 4-Column Bento Cards -->
+        <div class="skills-bento-grid" id="skillsBentoGrid"></div>
+
+        <div class="skills-footer-legend">
+          <span class="legend-item"><span class="cyan-dot"></span> Built in shipped portfolio projects</span>
+          <span class="mono-langs">Languages: Python · SQL · TypeScript · JavaScript · HTML · CSS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / SELECTED WORK -->
+    <section id="projects" class="section-wrap border-t">
+      <div class="site-container">
+        <div class="section-header-split">
+          <div>
+            <span class="section-kicker">03 / SELECTED WORK</span>
+            <h2 class="text-section font-heading">Nine builds across ML, analytics, and web.</h2>
+          </div>
+
+          <div class="header-right-controls">
+            <p class="header-helper">Inspect problem framing, architecture, and verified source code.</p>
+            <div class="pill-filter-row" id="projectFilters" role="tablist" aria-label="Project categories">
+              <button type="button" class="pill-filter active" data-filter="all">All (9)</button>
+              <button type="button" class="pill-filter" data-filter="ml">ML &amp; Forecasting</button>
+              <button type="button" class="pill-filter" data-filter="fullstack">Full-Stack AI</button>
+              <button type="button" class="pill-filter" data-filter="analytics">Data &amp; Analytics</button>
+              <button type="button" class="pill-filter" data-filter="nlp">NLP &amp; Eval</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Project Card (01) -->
+        <div id="featuredProjectMount"></div>
+
+        <!-- 3-Column Project Grid -->
+        <div class="projects-grid-3" id="projectsGrid"></div>
+
+        <div class="section-footer-row">
+          <span class="header-helper">All public repositories are hosted with code, notebooks, and evaluation outputs.</span>
+          <a href="https://github.com/Navanethank?tab=repositories" target="_blank" rel="noopener noreferrer" class="mono-link">
+            Browse full GitHub index →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / EXPERIENCE & EDUCATION -->
+    <section id="experience" class="section-wrap border-t">
+      <div class="site-container">
+        <div class="two-col-split">
+          <div class="sticky-col">
+            <span class="section-kicker">04 / EXPERIENCE &amp; EDUCATION</span>
+            <h2 class="text-section font-heading">Where the work started.</h2>
+            <p class="header-helper">Academic foundations in IT &amp; CSE paired with practical engineering bootcamps and internships.</p>
+          </div>
+
+          <div class="timeline-list">
+            <div class="timeline-line" aria-hidden="true"></div>
+
+            <article class="timeline-entry">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="timeline-head">
+                <div>
+                  <h3>Bachelor of Technology in Information Technology</h3>
+                  <p class="timeline-place">Kumaraguru College of Technology · Coimbatore</p>
+                </div>
+                <div class="timeline-right">
+                  <span class="mono-date">2023 – 2027</span>
+                  <span class="honor-tag">CGPA 7.2</span>
+                </div>
+              </div>
+              <ul class="timeline-bullets">
+                <li>Focusing on Machine Learning, Predictive Analytics, Database Systems, and Full-Stack Software Engineering.</li>
+                <li>Built end-to-end projects spanning LightGBM demand forecasting, SHAP-explained credit risk scoring, and NLP evaluation.</li>
+              </ul>
+            </article>
+
+            <article class="timeline-entry">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="timeline-head">
+                <div>
+                  <h3>Diploma in Computer Science and Engineering</h3>
+                  <p class="timeline-place">Thiagarajar Polytechnic College · Salem</p>
+                </div>
+                <div class="timeline-right">
+                  <span class="mono-date">2021 – 2024</span>
+                  <span class="honor-tag">TPT Ideathon 3rd Prize</span>
+                </div>
+              </div>
+              <ul class="timeline-bullets">
+                <li>Won Third Prize in TPT Ideathon 2024 (IIC) and demonstrated &ldquo;Block Chain Based File Transmission&rdquo; at CREATE 2024 National Conference (Murugappa Polytechnic).</li>
+                <li>Completed Continuing Education Certification in Python Programming (Jan–Jun 2023).</li>
+              </ul>
+            </article>
+
+            <article class="timeline-entry">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="timeline-head">
+                <div>
+                  <h3>Higher Secondary Education</h3>
+                  <p class="timeline-place">The Holy Cross Matriculation Higher Secondary School · Salem</p>
+                </div>
+                <div class="timeline-right">
+                  <span class="mono-date">2021</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Certifications & Honors Grid -->
+        <div class="certs-block border-t" id="certificates">
+          <div class="section-header-split certs-header-split">
+            <div>
+              <span class="mono-sub">CERTIFICATIONS &amp; HONORS</span>
+              <h3 class="certs-subheading font-heading">16 verified credentials, bootcamps &amp; awards.</h3>
+            </div>
+
+            <div class="pill-filter-row" id="certFilters" role="tablist" aria-label="Certificate categories">
+              <button type="button" class="pill-filter active" data-cert-filter="all">All (16)</button>
+              <button type="button" class="pill-filter" data-cert-filter="data-cloud">Data, ML &amp; Cloud (5)</button>
+              <button type="button" class="pill-filter" data-cert-filter="engineering">Engineering &amp; Web (5)</button>
+              <button type="button" class="pill-filter" data-cert-filter="honors">Honors &amp; Contests (3)</button>
+              <button type="button" class="pill-filter" data-cert-filter="coursera">Coursera Electives (3)</button>
+            </div>
+          </div>
+
+          <div class="certs-grid-3" id="certsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 / CONTACT -->
+    <section id="contact" class="section-wrap border-t">
+      <div class="site-container contact-split">
+        <div class="contact-left">
+          <span class="section-kicker">05 / CONTACT</span>
+          <h2 class="text-section font-heading">Have a thoughtful problem in mind?</h2>
+          <p class="about-copy">
+            I'm open to Data Analyst, Machine Learning Engineer, and Full-Stack AI internships or
+            applied engineering roles. Happy to walk through any repository, notebook, or system design.
+          </p>
+
+          <div class="email-pill-row">
+            <span class="email-pill" id="emailDisplay">Navanethank123@gmail.com</span>
+            <button type="button" class="magnetic-link-outline btn-compact copy-email-btn" data-email="Navanethank123@gmail.com">
+              Copy email
+            </button>
+          </div>
+
+          <div class="contact-inline-links">
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=Navanethank123@gmail.com" target="_blank" rel="noopener noreferrer">Compose in Gmail ↗</a>
+            <span>·</span>
+            <a href="https://github.com/Navanethank" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <span>·</span>
+            <a href="https://www.linkedin.com/in/navanethan-k-5445702a5" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
+        </div>
+
+        <form class="contact-card" id="contactForm">
+          <div class="form-row-2">
+            <label>
+              <span>Your name *</span>
+              <input type="text" name="name" placeholder="Jane Doe" required />
+            </label>
+            <label>
+              <span>Email address *</span>
+              <input type="email" name="email" placeholder="jane@company.com" required />
+            </label>
+          </div>
+
+          <label>
+            <span>Message *</span>
+            <textarea name="message" rows="5" minlength="10" maxlength="5000" placeholder="Tell me about the role, dataset, or problem you'd like to solve..." required></textarea>
+          </label>
+          <span class="char-hint">10 to 5,000 characters. Opens directly in your mail app or Gmail.</span>
+
+          <div class="form-actions">
+            <button type="submit" class="magnetic-link-primary full-btn">
+              <span>Send message</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <button type="button" id="gmailComposeBtn" class="magnetic-link-outline">Open in Gmail</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer border-t">
+    <div class="site-container">
+      <div class="footer-top">
+        <div class="footer-meta">
+          <span class="mono-sub">BUILT WITH CLARITY &amp; EVIDENCE.</span>
+          <span class="footer-loc">Salem / Coimbatore, Tamil Nadu, India</span>
+        </div>
+        <div class="footer-links">
+          <a href="#projects">All projects</a>
+          <a href="https://github.com/Navanethank" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/navanethan-k-5445702a5" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="mailto:Navanethank123@gmail.com">Email ↗</a>
+        </div>
+      </div>
+
+      <div class="footer-wordmark font-heading" aria-hidden="true">NAVANETHAN K</div>
+
+      <div class="footer-bottom">
+        <span>© <span id="yearNow"></span> · Navanethan K · Data Analyst &amp; ML Engineer</span>
+        <a href="#hero" class="mono-link">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Quick View / Case Study Modal -->
+  <div class="modal-backdrop" id="projectModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span class="modal-kicker" id="modalKicker"></span>
+          <span class="modal-date" id="modalDate"></span>
+        </div>
+        <h3 class="modal-title font-heading" id="modalTitle"></h3>
+        <p class="modal-summary" id="modalSummary"></p>
+
+        <div class="modal-metrics-grid" id="modalMetrics"></div>
+
+        <div class="modal-section">
+          <h4>Architecture &amp; Outcomes</h4>
+          <ul id="modalHighlights"></ul>
+        </div>
+
+        <div class="modal-section">
+          <h4>Technology Stack</h4>
+          <div class="pill-wrap" id="modalStack"></div>
+        </div>
+
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Viewer Modal -->
+  <div class="modal-backdrop" id="certModal" hidden>
+    <div class="modal-dialog cert-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+      <button type="button" class="modal-close" id="certModalClose" aria-label="Close certificate viewer">✕</button>
+      <div class="cert-modal-image-wrap">
+        <img id="certModalImg" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span class="modal-kicker" id="certModalIssuer"></span>
+          <span class="modal-date" id="certModalDate"></span>
+        </div>
+        <h3 class="modal-title font-heading" id="certModalTitle"></h3>
+        <p class="modal-summary" id="certModalNote"></p>
+        <div class="cert-meta-pills" id="certModalMeta"></div>
+        <div class="modal-actions" id="certModalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (⌘K) -->
+  <div class="modal-backdrop" id="cmdModal" hidden>
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input type="text" id="cmdInput" placeholder="Type a command, section, or project..." autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

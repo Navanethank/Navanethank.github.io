@@ -589,12 +589,12 @@ function renderPreviewMarkup(project) {
         <svg class="spark-svg" viewBox="0 0 240 54" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="churnArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#34d399" stop-opacity="0.0" />
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.0" />
             </linearGradient>
           </defs>
           <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10 L236 52 L4 52 Z" fill="url(#churnArea)" />
-          <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10" stroke="#34d399" stroke-width="2" />
+          <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10" stroke="#fbbf24" stroke-width="2" />
         </svg>
       </div>`;
   } else if (project.id === "nebula-mail") {
@@ -633,9 +633,9 @@ function renderPreviewMarkup(project) {
     visualHtml = `
       <div class="ui-panel-box">
         <svg class="spark-svg" viewBox="0 0 240 54" fill="none" aria-hidden="true">
-          <path d="M4 44 L44 36 L82 28 L120 14 L158 22 L198 11 L236 18" stroke="#10b981" stroke-width="2" />
-          <circle cx="120" cy="14" r="3.5" fill="#34d399" />
-          <circle cx="198" cy="11" r="3.5" fill="#2dd4bf" />
+          <path d="M4 44 L44 36 L82 28 L120 14 L158 22 L198 11 L236 18" stroke="#f59e0b" stroke-width="2" />
+          <circle cx="120" cy="14" r="3.5" fill="#fbbf24" />
+          <circle cx="198" cy="11" r="3.5" fill="#fb923c" />
         </svg>
       </div>`;
   }
@@ -1366,8 +1366,8 @@ function initParticleBackground() {
   function createParticles() {
     const isMobile = width < 768;
     const count = isMobile ? 48 : Math.min(95, Math.max(60, Math.round((width * height) / 15500)));
-    const darkPalette = ["#ecfdf5", "#34d399", "#2dd4bf"];
-    const lightPalette = ["#334155", "#047857", "#0d9488"];
+    const darkPalette = ["#fafafa", "#fbbf24", "#fb923c"];
+    const lightPalette = ["#44403c", "#b45309", "#c2410c"];
     const palette = document.documentElement.classList.contains("dark") ? darkPalette : lightPalette;
 
     particles = Array.from({ length: count }, (_, i) => ({
@@ -1393,8 +1393,8 @@ function initParticleBackground() {
 
   function drawFrame() {
     const isDark = document.documentElement.classList.contains("dark");
-    const darkPalette = ["#ecfdf5", "#34d399", "#2dd4bf"];
-    const lightPalette = ["#475569", "#047857", "#0d9488"];
+    const darkPalette = ["#fafafa", "#fbbf24", "#fb923c"];
+    const lightPalette = ["#44403c", "#b45309", "#c2410c"];
     const palette = isDark ? darkPalette : lightPalette;
     const linkDist = width < 768 ? 110 : 148;
     const mouseDist = 175;
@@ -1420,10 +1420,10 @@ function initParticleBackground() {
         const distSq = dx * dx + dy * dy;
         if (distSq < linkDist * linkDist) {
           const dist = Math.sqrt(distSq);
-          const alpha = (1 - dist / linkDist) * (isDark ? 0.24 : 0.16);
+          const alpha = (1 - dist / linkDist) * (isDark ? 0.22 : 0.15);
           ctx.strokeStyle = isDark
-            ? `rgba(110, 231, 183, ${alpha.toFixed(3)})`
-            : `rgba(15, 118, 110, ${alpha.toFixed(3)})`;
+            ? `rgba(253, 230, 138, ${alpha.toFixed(3)})`
+            : `rgba(120, 113, 108, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -1441,8 +1441,8 @@ function initParticleBackground() {
           const mDist = Math.sqrt(mDistSq);
           const mAlpha = (1 - mDist / mouseDist) * (isDark ? 0.36 : 0.24);
           ctx.strokeStyle = isDark
-            ? `rgba(52, 211, 153, ${mAlpha.toFixed(3)})`
-            : `rgba(4, 120, 87, ${mAlpha.toFixed(3)})`;
+            ? `rgba(251, 191, 36, ${mAlpha.toFixed(3)})`
+            : `rgba(180, 83, 9, ${mAlpha.toFixed(3)})`;
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -1579,10 +1579,10 @@ function initHeroGlobe() {
       const b = projected[edges[e][1]];
       const avgZ = (a.z + b.z) * 0.5;
       if (avgZ < -0.55) continue;
-      const alpha = ((avgZ + 1) * 0.5) * (isDark ? 0.15 : 0.09);
+      const alpha = ((avgZ + 1) * 0.5) * (isDark ? 0.16 : 0.09);
       ctx.strokeStyle = isDark
-        ? `rgba(52, 211, 153, ${alpha.toFixed(3)})`
-        : `rgba(5, 150, 105, ${alpha.toFixed(3)})`;
+        ? `rgba(251, 191, 36, ${alpha.toFixed(3)})`
+        : `rgba(180, 83, 9, ${alpha.toFixed(3)})`;
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       ctx.moveTo(a.sx, a.sy);
@@ -1596,8 +1596,8 @@ function initHeroGlobe() {
       const depth = (p.z + 1) * 0.5;
       const alpha = (0.08 + depth * 0.34) * (isDark ? 1 : 0.75);
       ctx.fillStyle = i % 3 === 0
-        ? (isDark ? `rgba(45, 212, 191, ${alpha.toFixed(3)})` : `rgba(13, 148, 136, ${alpha.toFixed(3)})`)
-        : (isDark ? `rgba(52, 211, 153, ${alpha.toFixed(3)})` : `rgba(4, 120, 87, ${alpha.toFixed(3)})`);
+        ? (isDark ? `rgba(251, 146, 60, ${alpha.toFixed(3)})` : `rgba(194, 65, 12, ${alpha.toFixed(3)})`)
+        : (isDark ? `rgba(251, 191, 36, ${alpha.toFixed(3)})` : `rgba(180, 83, 9, ${alpha.toFixed(3)})`);
       ctx.beginPath();
       ctx.arc(p.sx, p.sy, 1 + depth * 1.15, 0, Math.PI * 2);
       ctx.fill();

@@ -795,9 +795,6 @@ function renderCertificates(filter = "all") {
     .map(
       (cert) => `
       <article class="cert-card">
-        <button type="button" class="cert-thumb-btn" data-open-cert="${cert.id}" aria-label="View ${cert.title}">
-          <img src="${cert.image}" alt="${cert.title} certificate" loading="lazy" />
-        </button>
         <div class="cert-card-body">
           <div class="cert-top">
             <span class="cert-issuer">${cert.issuer}</span>

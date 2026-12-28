@@ -2,7 +2,9 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030a08" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f8f6" media="(prefers-color-scheme: light)" />
   <title>Navanethan K — Applied AI, ML &amp; Data Portfolio</title>
   <meta
     name="description"
@@ -20,9 +22,8 @@
   <!-- Top scroll progress bar -->
   <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
-  <!-- Background architecture -->
-  <div class="bg-grid-architectural" aria-hidden="true"></div>
-  <div class="hero-mesh" aria-hidden="true"></div>
+  <!-- Fixed full-viewport constellation particle background -->
+  <canvas id="particle-background" aria-hidden="true"></canvas>
 
   <!-- Fixed Navbar -->
   <header class="site-header" id="siteHeader">
@@ -79,6 +80,7 @@
   <main>
     <!-- Hero Section -->
     <section id="hero" class="hero-section">
+      <canvas id="globe-background" aria-hidden="true"></canvas>
       <div class="site-container hero-wrap">
         <div class="hero-grid">
           <div class="hero-left">
@@ -125,48 +127,18 @@
             </div>
           </div>
 
-          <!-- Right architectural visual frame (replaces portrait cleanly with live telemetry) -->
+          <!-- Right frameless cutout portrait (matching reference hero layout) -->
           <div class="hero-right">
-            <div class="hero-visual-frame">
-              <div class="visual-frame-head">
-                <div class="vf-dots"><span></span><span></span><span></span></div>
-                <span class="vf-tag">SYSTEM TELEMETRY · LIVE</span>
-              </div>
-
-              <div class="vf-identity">
-                <div class="vf-avatar font-heading">NK</div>
-                <div>
-                  <div class="vf-name font-heading">Navanethan K</div>
-                  <div class="vf-role">Data Analyst · ML Engineer</div>
-                </div>
-                <span class="vf-status"><span class="vf-pulse"></span>Open to roles</span>
-              </div>
-
-              <div class="vf-signal-box">
-                <div class="vf-signal-row">
-                  <span>Forecasting Engine</span>
-                  <span class="mono cyan">LightGBM P10/P50/P90</span>
-                </div>
-                <div class="vf-bar"><span style="width: 92%"></span></div>
-
-                <div class="vf-signal-row">
-                  <span>Explainable Risk</span>
-                  <span class="mono violet">Per-Applicant SHAP</span>
-                </div>
-                <div class="vf-bar"><span style="width: 88%"></span></div>
-
-                <div class="vf-signal-row">
-                  <span>Full-Stack Delivery</span>
-                  <span class="mono cyan">FastAPI · React · MongoDB</span>
-                </div>
-                <div class="vf-bar"><span style="width: 95%"></span></div>
-              </div>
-
-              <div class="vf-code">
-                <code><span class="c-muted">// verified_stack.ts</span>
-<span class="c-violet">export const</span> focus = [<span class="c-cyan">"ML"</span>, <span class="c-cyan">"Analytics"</span>, <span class="c-cyan">"GenAI"</span>];
-<span class="c-violet">export const</span> degree = <span class="c-cyan">"KCT B.Tech IT (7.2)"</span>;</code>
-              </div>
+            <div class="hero-portrait-stage">
+              <div class="hero-portrait-aura" aria-hidden="true"></div>
+              <img
+                src="assets/profile-cutout.png"
+                alt="Navanethan K"
+                width="483"
+                height="630"
+                decoding="async"
+                class="hero-portrait-cutout"
+              />
             </div>
           </div>
         </div>
@@ -289,7 +261,7 @@
     </section>
 
     <!-- 02 / CAPABILITIES -->
-    <section id="skills" class="section-wrap border-t">
+    <section id="skills" class="section-wrap border-t section-tinted">
       <div class="site-container">
         <div class="section-header-split">
           <div>
@@ -367,7 +339,7 @@
     </section>
 
     <!-- 04 / EXPERIENCE & EDUCATION -->
-    <section id="experience" class="section-wrap border-t">
+    <section id="experience" class="section-wrap border-t section-tinted">
       <div class="site-container">
         <div class="two-col-split">
           <div class="sticky-col">
@@ -483,17 +455,17 @@
           <div class="form-row-2">
             <label>
               <span>Your name *</span>
-              <input type="text" name="name" placeholder="Jane Doe" required />
+              <input type="text" name="name" placeholder="Jane Doe" autocomplete="name" enterkeyhint="next" required />
             </label>
             <label>
               <span>Email address *</span>
-              <input type="email" name="email" placeholder="jane@company.com" required />
+              <input type="email" name="email" placeholder="jane@company.com" autocomplete="email" autocapitalize="none" enterkeyhint="next" required />
             </label>
           </div>
 
           <label>
             <span>Message *</span>
-            <textarea name="message" rows="5" minlength="10" maxlength="5000" placeholder="Tell me about the role, dataset, or problem you'd like to solve..." required></textarea>
+            <textarea name="message" rows="5" minlength="10" maxlength="5000" placeholder="Tell me about the role, dataset, or problem you'd like to solve..." enterkeyhint="send" required></textarea>
           </label>
           <span class="char-hint">10 to 5,000 characters. Opens directly in your mail app or Gmail.</span>
 
@@ -592,7 +564,7 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-3.5-3.5"></path>
         </svg>
-        <input type="text" id="cmdInput" placeholder="Type a command, section, or project..." autocomplete="off" />
+        <input type="text" id="cmdInput" placeholder="Type a command, section, or project..." autocomplete="off" autocapitalize="none" enterkeyhint="search" />
         <kbd>Esc</kbd>
       </div>
       <div class="cmd-list" id="cmdList"></div>

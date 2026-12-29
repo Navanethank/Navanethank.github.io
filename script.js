@@ -1647,6 +1647,7 @@ function initAstroBot() {
   const armL = document.getElementById("astroArmL");
   const armR = document.getElementById("astroArmR");
   const floorShadow = botBtn ? botBtn.querySelector(".astro-floor-shadow") : null;
+  const sparkLayer = document.getElementById("astroSparkLayer");
   const bubble = document.getElementById("astroBotBubble");
   const bubbleBadge = document.getElementById("astroBubbleBadge");
   const bubbleClose = document.getElementById("astroBubbleClose");
@@ -1687,13 +1688,18 @@ function initAstroBot() {
   let walkPhase = 0;
   let strideStrength = 0;
   let isWalking = false;
+  let isRocketFlight = false;
+  let flightDir = 0; // -1 ascending (Iron Man takeoff), +1 descending (hover landing)
   let isHoveringBot = false;
   let facingDir = 1; // +1 right, -1 left
+  let curTiltZ = 0;
 
   let animRaf = null;
   let lastFrameAt = 0;
+  let lastSparkAt = 0;
   let blinkTimer = null;
   let reactTimer = null;
+  let landTimer = null;
   let wanderTimer = null;
   let scrollSyncTimer = null;
   let isMinimized = false;
@@ -1760,21 +1766,38 @@ function initAstroBot() {
     return Array.from(document.querySelectorAll(CONTAINER_SELECTOR)).filter((el) => el.offsetParent !== null);
   }
 
-  function pickRandomContainer(preferInView = true) {
+  function pickRandomContainer(preferInView = true, strictInView = false) {
     const all = getAllContainers();
     if (!all.length) return null;
 
+    if (strictInView) {
+      const visible = all.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 72 && r.top <= window.innerHeight - 36 && el !== currentContainer;
+      });
+      if (visible.length) {
+        return visible[Math.floor(Math.random() * visible.length)];
+      }
+    }
+
     if (preferInView) {
-      // Roam primarily among containers around the visible area (+ adjacent band) so the user watches it explore
+      // Roam across visible containers and adjacent vertical rows so up/down booster flights happen regularly
       const near = all.filter((el) => {
         const r = el.getBoundingClientRect();
-        return r.bottom > -120 && r.top < window.innerHeight + 220;
+        return r.bottom > -200 && r.top < window.innerHeight + 480;
       });
       if (near.length > 1) {
         const others = near.filter((el) => el !== currentContainer);
+        if (currentContainer && currentContainer.isConnected) {
+          const curTop = currentContainer.getBoundingClientRect().top;
+          const diffRow = others.filter((el) => Math.abs(el.getBoundingClientRect().top - curTop) > 28);
+          if (diffRow.length && Math.random() < 0.72) {
+            return diffRow[Math.floor(Math.random() * diffRow.length)];
+          }
+        }
         return others[Math.floor(Math.random() * others.length)];
       }
-      if (near.length === 1 && Math.random() < 0.65) {
+      if (near.length === 1 && all.length > 1 && Math.random() < 0.45) {
         return near[0];
       }
     }
@@ -1787,14 +1810,14 @@ function initAstroBot() {
     clearWander();
     if (prefersReduced || isMinimized || isHoveringBot || isChatOpen()) return;
 
-    const wait = 3000 + Math.random() * 2800;
+    const wait = 2600 + Math.random() * 2400;
     wanderTimer = setTimeout(() => {
       if (isMinimized || prefersReduced || isHoveringBot || isChatOpen()) return;
 
-      // Autonomous choice: 45% stroll along current container ledge, 55% walk to another random container on the page
+      // 35% horizontal walk on wide container ledges, 65% fly/walk to another random container (often up/down)
       const b = currentContainer && currentContainer.isConnected ? getContainerBounds(currentContainer) : null;
       const canStrollWide = b && b.maxX - b.minX >= 48;
-      if (canStrollWide && Math.random() < 0.45) {
+      if (canStrollWide && Math.random() < 0.35) {
         const spot = computeRandomSpot(currentContainer);
         idleLookRy = spot.x >= curX ? 14 : -14;
         walkTo(spot.x, spot.y, 62);
@@ -1818,48 +1841,99 @@ function initAstroBot() {
     stageWrap.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY - arcLift).toFixed(1)}px, 0)`;
     updateBubblePlacement(curX, curY - window.scrollY);
 
-    const s = strideStrength;
-    const sinP = Math.sin(walkPhase);
-    const cosP = Math.cos(walkPhase);
-
-    if (s > 0.008) {
-      const liftL = Math.max(0, sinP) * 8.5 * s;
-      const liftR = Math.max(0, -sinP) * 8.5 * s;
-      const swingL = cosP * 20 * s * facingDir;
-      const swingR = -cosP * 20 * s * facingDir;
-      const stepBounce = Math.abs(sinP) * 4.2 * s;
-      const hipRoll = cosP * 2.6 * s;
-
-      legL.style.transform = `translateY(${(-liftL).toFixed(2)}px) rotate(${swingL.toFixed(2)}deg)`;
-      legR.style.transform = `translateY(${(-liftR).toFixed(2)}px) rotate(${swingR.toFixed(2)}deg)`;
-      armL.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
-      if (!isHoveringBot && !botBtn.classList.contains("is-reacting")) {
-        armR.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
-      } else {
-        armR.style.transform = "";
-      }
-      floatRig.style.transform = `translate3d(0, ${(-stepBounce).toFixed(2)}px, 0) rotateZ(${hipRoll.toFixed(2)}deg)`;
-      if (floorShadow) {
-        const shScale = Math.max(0.75, 1 - stepBounce * 0.035 - arcLift * 0.008);
-        floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
-      }
-    } else {
+    if (isRocketFlight) {
+      // Airborne Iron-Man jet posture: clear inline walk styles so CSS flight pose + booster jets take over
       legL.style.transform = "";
       legR.style.transform = "";
       armL.style.transform = "";
       armR.style.transform = "";
       floatRig.style.transform = "";
       if (floorShadow) {
-        floorShadow.style.transform = "translateX(-50%) scale(1)";
+        const airborneRatio = Math.min(1, Math.abs(targetY - curY) / 140);
+        const shScale = Math.max(0.45, 0.85 - airborneRatio * 0.35);
+        floorShadow.style.opacity = Math.max(0.18, 0.72 - airborneRatio * 0.48).toFixed(2);
+        floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
+      }
+    } else {
+      const s = strideStrength;
+      const sinP = Math.sin(walkPhase);
+      const cosP = Math.cos(walkPhase);
+
+      if (s > 0.008) {
+        const liftL = Math.max(0, sinP) * 8.5 * s;
+        const liftR = Math.max(0, -sinP) * 8.5 * s;
+        const swingL = cosP * 20 * s * facingDir;
+        const swingR = -cosP * 20 * s * facingDir;
+        const stepBounce = Math.abs(sinP) * 4.2 * s;
+        const hipRoll = cosP * 2.6 * s;
+
+        legL.style.transform = `translateY(${(-liftL).toFixed(2)}px) rotate(${swingL.toFixed(2)}deg)`;
+        legR.style.transform = `translateY(${(-liftR).toFixed(2)}px) rotate(${swingR.toFixed(2)}deg)`;
+        armL.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+        if (!isHoveringBot && !botBtn.classList.contains("is-reacting")) {
+          armR.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+        } else {
+          armR.style.transform = "";
+        }
+        floatRig.style.transform = `translate3d(0, ${(-stepBounce).toFixed(2)}px, 0) rotateZ(${hipRoll.toFixed(2)}deg)`;
+        if (floorShadow) {
+          const shScale = Math.max(0.75, 1 - stepBounce * 0.035 - arcLift * 0.008);
+          floorShadow.style.opacity = "";
+          floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
+        }
+      } else {
+        legL.style.transform = "";
+        legR.style.transform = "";
+        armL.style.transform = "";
+        armR.style.transform = "";
+        floatRig.style.transform = "";
+        if (floorShadow) {
+          floorShadow.style.opacity = "";
+          floorShadow.style.transform = "translateX(-50%) scale(1)";
+        }
       }
     }
 
-    // Smooth 3D head & torso turn toward walking direction (never chasing pointer!)
-    tiltRig.style.transform = `rotateX(${(curRx * 0.42).toFixed(2)}deg) rotateY(${(curRy * 0.55).toFixed(2)}deg)`;
+    // Smooth 3D head & torso turn (aerodynamic Iron-Man bank during up/down flights, walk direction on ledge)
+    tiltRig.style.transform = `rotateX(${(curRx * 0.48).toFixed(2)}deg) rotateY(${(curRy * 0.55).toFixed(2)}deg) rotateZ(${curTiltZ.toFixed(2)}deg)`;
     headRig.style.transform = `translateZ(10px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
     const ex = Math.max(-7.5, Math.min(7.5, curRy * 0.32));
     const ey = Math.max(-4.5, Math.min(4.5, -curRx * 0.28));
     eyeTrack.style.transform = `translate(${ex.toFixed(2)}px, ${ey.toFixed(2)}px)`;
+  }
+
+  function spawnJetSpark() {
+    if (!sparkLayer || prefersReduced || isMinimized || sparkLayer.childElementCount >= 10) return;
+    const w = stageWrap.offsetWidth || 146;
+    const h = stageWrap.offsetHeight || 178;
+    const fromLeftBoot = Math.random() < 0.5;
+    const xPct = fromLeftBoot ? 0.38 : 0.62;
+    const spark = document.createElement("span");
+    spark.className = "astro-spark";
+    spark.style.left = `${(w * xPct + (Math.random() - 0.5) * 10).toFixed(1)}px`;
+    spark.style.top = `${(h * 0.89).toFixed(1)}px`;
+    spark.style.setProperty("--sx", `${((Math.random() - 0.5) * 26).toFixed(1)}px`);
+    spark.style.setProperty("--sy", `${(flightDir < 0 ? 28 + Math.random() * 20 : 18 + Math.random() * 14).toFixed(1)}px`);
+    sparkLayer.appendChild(spark);
+    setTimeout(() => spark.remove(), 460);
+  }
+
+  function clearFlightClasses() {
+    isRocketFlight = false;
+    flightDir = 0;
+    botBtn.classList.remove("is-rocket-flight", "is-flying-up", "is-flying-down");
+  }
+
+  function clearTrailClasses() {
+    botBtn.classList.remove("bot-trail-left", "bot-trail-right");
+  }
+
+  function triggerTouchdown() {
+    botBtn.classList.remove("is-landing");
+    void botBtn.offsetWidth;
+    botBtn.classList.add("is-landing");
+    clearTimeout(landTimer);
+    landTimer = setTimeout(() => botBtn.classList.remove("is-landing"), 290);
   }
 
   function tick(now) {
@@ -1878,30 +1952,60 @@ function initAstroBot() {
     let arcLift = 0;
 
     if (dist > 1.2) {
-      isWalking = true;
-      botBtn.classList.add("is-walking");
       if (Math.abs(dx) > 4) {
         facingDir = dx >= 0 ? 1 : -1;
       }
-
-      const easeSpeed = dist < 32 ? maxMoveSpeed * (0.4 + (dist / 32) * 0.6) : maxMoveSpeed;
-      const step = Math.min(dist, easeSpeed * dt);
-      curX += (dx / dist) * step;
-      curY += (dy / dist) * step;
-
-      const verticalSpan = Math.abs(targetY - stepArcStartY);
-      if (verticalSpan > 18 && stepArcTotalDist > 10) {
-        const progress = 1 - Math.min(1, dist / stepArcTotalDist);
-        arcLift = Math.sin(progress * Math.PI) * Math.min(24, verticalSpan * 0.16);
+      if (Math.abs(dx) > 6) {
+        botBtn.classList.toggle("bot-trail-left", dx > 0);
+        botBtn.classList.toggle("bot-trail-right", dx < 0);
+      } else {
+        clearTrailClasses();
       }
 
-      const cadence = Math.max(5.2, Math.min(11.5, easeSpeed * 0.082));
-      walkPhase += cadence * dt;
-      strideStrength += (1 - strideStrength) * Math.min(1, dt * 14);
+      if (isRocketFlight) {
+        // Iron-Man vertical booster flight: smooth takeoff thrust -> mid-air cruise -> retro-brake landing
+        const progress = 1 - Math.min(1, dist / Math.max(stepArcTotalDist, 1));
+        const thrustEnvelope = 0.55 + Math.sin(progress * Math.PI) * 0.72;
+        const brakeEase = dist < 44 ? 0.35 + (dist / 44) * 0.65 : 1;
+        const flySpeed = maxMoveSpeed * thrustEnvelope * brakeEase;
+        const step = Math.min(dist, flySpeed * dt);
+        curX += (dx / dist) * step;
+        curY += (dy / dist) * step;
+        strideStrength = 0;
+        walkPhase = 0;
+        if (now - lastSparkAt > 78) {
+          lastSparkAt = now;
+          spawnJetSpark();
+        }
+      } else {
+        isWalking = true;
+        botBtn.classList.add("is-walking");
+        const easeSpeed = dist < 32 ? maxMoveSpeed * (0.4 + (dist / 32) * 0.6) : maxMoveSpeed;
+        const step = Math.min(dist, easeSpeed * dt);
+        curX += (dx / dist) * step;
+        curY += (dy / dist) * step;
+
+        const verticalSpan = Math.abs(targetY - stepArcStartY);
+        if (verticalSpan > 6 && stepArcTotalDist > 10) {
+          const progress = 1 - Math.min(1, dist / stepArcTotalDist);
+          arcLift = Math.sin(progress * Math.PI) * Math.min(8, verticalSpan * 0.35);
+        }
+
+        const cadence = Math.max(5.2, Math.min(11.5, easeSpeed * 0.082));
+        walkPhase += cadence * dt;
+        strideStrength += (1 - strideStrength) * Math.min(1, dt * 14);
+      }
     } else {
       curX = targetX;
       curY = targetY;
-      if (isWalking) {
+      clearTrailClasses();
+      if (isRocketFlight) {
+        clearFlightClasses();
+        triggerTouchdown();
+        idleLookRy = Math.random() < 0.5 ? -8 : 8;
+        idleLookRx = 2;
+        scheduleWander();
+      } else if (isWalking) {
         isWalking = false;
         botBtn.classList.remove("is-walking");
         // Curious glance left/right on arrival
@@ -1916,10 +2020,27 @@ function initAstroBot() {
       }
     }
 
-    const goalRx = isChatOpen() ? 1 : isWalking ? -4 : idleLookRx;
-    const goalRy = isChatOpen() ? 0 : isWalking ? facingDir * 24 : idleLookRy;
+    const goalRx = isChatOpen()
+      ? 1
+      : isRocketFlight
+        ? flightDir < 0
+          ? 14
+          : -10
+        : isWalking
+          ? -4
+          : idleLookRx;
+    const goalRy = isChatOpen()
+      ? 0
+      : isRocketFlight
+        ? facingDir * 15
+        : isWalking
+          ? facingDir * 24
+          : idleLookRy;
+    const goalTiltZ = isRocketFlight ? facingDir * (flightDir < 0 ? 7.5 : 4.5) : 0;
+
     curRx += (goalRx - curRx) * Math.min(1, dt * 10);
     curRy += (goalRy - curRy) * Math.min(1, dt * 10);
+    curTiltZ += (goalTiltZ - curTiltZ) * Math.min(1, dt * 10);
 
     applyPose(arcLift);
 
@@ -1927,13 +2048,15 @@ function initAstroBot() {
       dist > 1.2 ||
       strideStrength > 0.01 ||
       Math.abs(goalRx - curRx) > 0.08 ||
-      Math.abs(goalRy - curRy) > 0.08;
+      Math.abs(goalRy - curRy) > 0.08 ||
+      Math.abs(goalTiltZ - curTiltZ) > 0.08;
 
     if (needsMore) {
       animRaf = requestAnimationFrame(tick);
     } else {
       curRx = goalRx;
       curRy = goalRy;
+      curTiltZ = goalTiltZ;
       applyPose(0);
       animRaf = null;
       lastFrameAt = 0;
@@ -1947,12 +2070,28 @@ function initAstroBot() {
     }
   }
 
-  function walkTo(nx, ny, speed = 120) {
+  function walkTo(nx, ny, speed = 62) {
     targetX = nx;
     targetY = ny;
     stepArcStartY = curY;
-    stepArcTotalDist = Math.max(1, Math.hypot(nx - curX, ny - curY));
+    const dy = ny - curY;
+    stepArcTotalDist = Math.max(1, Math.hypot(nx - curX, dy));
     maxMoveSpeed = speed;
+
+    if (Math.abs(dy) > 12) {
+      // Trigger Iron-Man jet flight whenever climbing UP or descending DOWN
+      isWalking = false;
+      botBtn.classList.remove("is-walking");
+      isRocketFlight = true;
+      flightDir = dy < 0 ? -1 : 1;
+      botBtn.classList.add("is-rocket-flight");
+      botBtn.classList.toggle("is-flying-up", flightDir < 0);
+      botBtn.classList.toggle("is-flying-down", flightDir > 0);
+      spawnJetSpark();
+    } else {
+      clearFlightClasses();
+    }
+
     scheduleAnimation();
   }
 
@@ -1972,13 +2111,25 @@ function initAstroBot() {
       targetX = spot.x;
       targetY = spot.y;
       isWalking = false;
+      clearFlightClasses();
+      clearTrailClasses();
       strideStrength = 0;
       botBtn.classList.remove("is-walking");
       applyPose(0);
       if (!prefersReduced) scheduleWander();
     } else {
+      const dy = spot.y - curY;
+      const isVerticalJump = Math.abs(dy) > 12;
+      // If user scrolled far away, launch from just off the top/bottom viewport edge so Iron-Man flight happens right in view
+      const maxFlightGap = Math.max(window.innerHeight * 0.95, 560);
+      if (isVerticalJump && Math.abs(dy) > maxFlightGap) {
+        curY = dy > 0 ? Math.max(0, window.scrollY - 210) : window.scrollY + window.innerHeight + 60;
+        curX = spot.x + (Math.random() < 0.5 ? -80 : 80);
+      }
       const dist = Math.hypot(spot.x - curX, spot.y - curY);
-      const speed = Math.max(82, Math.min(260, 82 + dist * 0.25));
+      const speed = isVerticalJump
+        ? Math.max(130, Math.min(340, 130 + dist * 0.28))
+        : Math.max(62, Math.min(180, 62 + dist * 0.2));
       clearWander();
       walkTo(spot.x, spot.y, speed);
     }
@@ -1993,7 +2144,7 @@ function initAstroBot() {
         return;
       }
     }
-    const nextEl = pickRandomContainer(true);
+    const nextEl = pickRandomContainer(true, !instant);
     if (nextEl) goToContainer(nextEl, instant);
   }
 
@@ -2021,10 +2172,10 @@ function initAstroBot() {
       scrollSyncTimer = setTimeout(() => {
         if (isChatOpen()) return;
         const botViewportTop = curY - window.scrollY;
-        if (botViewportTop < -90 || botViewportTop > window.innerHeight + 90) {
+        if (botViewportTop < -15 || botViewportTop > window.innerHeight - 25) {
           syncVisibleArea(false);
         }
-      }, 220);
+      }, 130);
     },
     { passive: true }
   );
@@ -2263,6 +2414,8 @@ function initAstroBot() {
       targetY = curY;
       stepArcStartY = curY;
       isWalking = false;
+      clearFlightClasses();
+      clearTrailClasses();
       botBtn.classList.remove("is-walking");
       if (bubbleBadge) bubbleBadge.textContent = "ML-BOT · CHATTING";
       updateBubblePlacement(curX, curY - window.scrollY);

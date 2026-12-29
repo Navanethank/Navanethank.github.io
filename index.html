@@ -595,19 +595,49 @@
 
       <button type="button" class="astro-bot-btn" id="astroBotBtn" aria-label="Interact with 3D animated bot" aria-expanded="false">
         <span class="astro-floor-shadow" aria-hidden="true"></span>
+        <span class="astro-landing-ring" aria-hidden="true"></span>
+        <span class="astro-spark-layer" id="astroSparkLayer" aria-hidden="true"></span>
         <span class="astro-float-rig" id="astroFloatRig" aria-hidden="true">
           <span class="astro-tilt-rig" id="astroTiltRig">
-            <!-- Back Layer: Translucent Cyan Cape (Z = -26px) -->
+            <!-- Back Layer: Multi-Fold Translucent Cyan Wind Cape (Z = -26px) -->
             <svg class="astro-layer astro-cape-layer" viewBox="0 0 180 220" fill="none">
               <defs>
-                <linearGradient id="botCapeGrad" x1="40" y1="90" x2="155" y2="175" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.92" />
-                  <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.86" />
-                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.8" />
+                <linearGradient id="botCapeGrad" x1="56" y1="98" x2="128" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.82" />
+                </linearGradient>
+                <linearGradient id="botCapeShadeGrad" x1="90" y1="104" x2="90" y2="178" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.34" />
+                  <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.32" />
+                </linearGradient>
+                <linearGradient id="botCapeHemGrad" x1="42" y1="154" x2="138" y2="178" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.72" />
+                  <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.78" />
                 </linearGradient>
               </defs>
-              <path d="M56 105 C76 96 124 94 148 112 C156 124 152 152 146 168 C122 158 88 158 58 148 Z" fill="url(#botCapeGrad)" />
-              <path d="M56 105 C88 100 124 100 148 112" stroke="#67e8f9" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round" />
+              <!-- Pinned Shoulder Mantle (stays anchored to back of neck) -->
+              <g class="astro-cape-collar">
+                <path d="M62 103 C78 96 102 96 118 103 L123 113 C102 106 78 106 57 113 Z" fill="url(#botCapeGrad)" />
+                <path d="M62 103 C78 98 102 98 118 103" stroke="#bae6fd" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <!-- Primary Cloth Sheet + Nested Traveling Wind Folds -->
+              <g class="astro-cape-cloth">
+                <path d="M60 105 C50 125 45 144 43 163 Q67 156 90 163 Q113 156 137 163 C135 144 130 125 120 105 Z" fill="url(#botCapeGrad)" />
+                <path d="M60 107 C53 125 48 144 45 161" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M120 107 C127 125 132 144 135 161" stroke="#bae6fd" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" />
+                <g class="astro-cape-fold">
+                  <path d="M72 108 C67 128 62 146 60 162 Q76 155 92 162 Q108 155 122 161 C118 145 113 126 107 108 Z" fill="url(#botCapeShadeGrad)" />
+                  <path d="M79 110 C75 128 73 144 74 159" stroke="#e0f2fe" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M101 110 C105 128 107 144 106 159" stroke="#0c4a6e" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+                <g class="astro-cape-hem">
+                  <path d="M43 156 Q67 150 90 157 Q113 150 137 156 L142 175 Q116 167 90 177 Q64 167 38 175 Z" fill="url(#botCapeHemGrad)" />
+                  <path d="M39 174 Q64 166 90 176 Q116 166 141 174" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+              </g>
             </svg>
 
             <!-- Mid Layer: Grounded Legs + Astro Sneakers + Torso (Z = 0..6px) -->
@@ -630,10 +660,39 @@
                   <stop offset="65%" stop-color="#94a3b8" />
                   <stop offset="100%" stop-color="#475569" />
                 </linearGradient>
+                <radialGradient id="botJetCore" cx="50%" cy="18%" r="78%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                  <stop offset="38%" stop-color="#7dd3fc" stop-opacity="0.72" />
+                  <stop offset="72%" stop-color="#fbbf24" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="botJetCone" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="22%" stop-color="#bae6fd" stop-opacity="0.98" />
+                  <stop offset="58%" stop-color="#38bdf8" stop-opacity="0.82" />
+                  <stop offset="84%" stop-color="#fb923c" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="botJetInner" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                  <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
               </defs>
 
-              <!-- Left Leg & Walking Boot (sole grounded at y=195) -->
+              <!-- Left Leg, Walking Boot & Iron-Man Boot Booster -->
               <g class="astro-leg-l" id="astroLegL">
+                <g class="astro-boot-jet" id="astroBootJetL">
+                  <g class="astro-jet-flame">
+                    <ellipse cx="70" cy="212" rx="18" ry="20" fill="url(#botJetCore)" />
+                    <path d="M56 194.5 Q70 256 84 194.5 Z" fill="url(#botJetCone)" />
+                    <path d="M63 194.5 Q70 232 77 194.5 Z" fill="url(#botJetInner)" />
+                    <ellipse cx="70" cy="202" rx="5.5" ry="2.2" fill="#ffffff" fill-opacity="0.92" />
+                    <ellipse cx="70" cy="212" rx="4.2" ry="1.8" fill="#bae6fd" fill-opacity="0.85" />
+                    <ellipse cx="70" cy="222" rx="2.8" ry="1.4" fill="#fde68a" fill-opacity="0.72" />
+                    <ellipse cx="70" cy="195.8" rx="8" ry="3" fill="#ffffff" />
+                  </g>
+                </g>
                 <ellipse cx="72" cy="158" rx="9.5" ry="18" fill="url(#botShellGrad)" />
                 <path d="M62 170 C68 168 77 168 82 170 L81 177 C75 176 68 176 62 177 Z" fill="url(#botBlueGrad)" />
                 <path d="M61 176 L82 176 L84 185 C77 187 67 187 59 185 Z" fill="url(#botChromeGrad)" />
@@ -642,8 +701,19 @@
                 <rect x="57" y="190" width="27" height="1.5" rx="0.75" fill="#38bdf8" fill-opacity="0.8" />
               </g>
 
-              <!-- Right Leg & Walking Boot (sole grounded at y=195) -->
+              <!-- Right Leg, Walking Boot & Iron-Man Boot Booster -->
               <g class="astro-leg-r" id="astroLegR">
+                <g class="astro-boot-jet" id="astroBootJetR">
+                  <g class="astro-jet-flame">
+                    <ellipse cx="110" cy="212" rx="18" ry="20" fill="url(#botJetCore)" />
+                    <path d="M96 194.5 Q110 256 124 194.5 Z" fill="url(#botJetCone)" />
+                    <path d="M103 194.5 Q110 232 117 194.5 Z" fill="url(#botJetInner)" />
+                    <ellipse cx="110" cy="202" rx="5.5" ry="2.2" fill="#ffffff" fill-opacity="0.92" />
+                    <ellipse cx="110" cy="212" rx="4.2" ry="1.8" fill="#bae6fd" fill-opacity="0.85" />
+                    <ellipse cx="110" cy="222" rx="2.8" ry="1.4" fill="#fde68a" fill-opacity="0.72" />
+                    <ellipse cx="110" cy="195.8" rx="8" ry="3" fill="#ffffff" />
+                  </g>
+                </g>
                 <ellipse cx="108" cy="158" rx="9.5" ry="18" fill="url(#botShellGrad)" />
                 <path d="M98 170 C103 168 112 168 118 170 L118 177 C112 176 105 176 99 177 Z" fill="url(#botBlueGrad)" />
                 <path d="M98 176 L119 176 L121 185 C113 187 103 187 96 185 Z" fill="url(#botChromeGrad)" />
@@ -656,20 +726,41 @@
               <path d="M58 112 C56 136 67 156 90 156 C113 156 124 136 122 112 C119 101 106 96 90 96 C74 96 61 101 58 112 Z" fill="url(#botShellGrad)" />
               <!-- Cobalt Blue V-Bib -->
               <path d="M68 100 C78 97 102 97 112 100 C108 116 99 135 90 139 C81 135 72 116 68 100 Z" fill="url(#botBlueGrad)" />
+              <!-- Chest Arc Reactor Core (illuminates during Iron-Man booster flight) -->
+              <g class="astro-chest-core">
+                <circle cx="90" cy="117" r="9" fill="#7dd3fc" fill-opacity="0.32" />
+                <circle cx="90" cy="117" r="5" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.2" />
+              </g>
               <!-- Chin AO Shadow -->
               <ellipse cx="90" cy="103" rx="22" ry="6" fill="#0f172a" fill-opacity="0.22" />
             </svg>
 
             <!-- Fore Arm Layer (Z = +12px) -->
             <svg class="astro-layer astro-arms-layer" viewBox="0 0 180 220" fill="none">
-              <!-- Left Arm -->
+              <!-- Left Arm + Palm Repulsor Jet -->
               <g class="astro-arm-l" id="astroArmL">
+                <g class="astro-hand-jet" id="astroHandJetL">
+                  <g class="astro-jet-flame">
+                    <ellipse cx="46" cy="153" rx="12" ry="13" fill="url(#botJetCore)" />
+                    <path d="M38 139 Q43 184 54 141 Z" fill="url(#botJetCone)" />
+                    <path d="M42 140 Q44 166 49 141 Z" fill="url(#botJetInner)" />
+                    <ellipse cx="46" cy="140.5" rx="4.6" ry="2.4" fill="#ffffff" />
+                  </g>
+                </g>
                 <ellipse cx="53" cy="117" rx="9.5" ry="15" transform="rotate(24 53 117)" fill="url(#botShellGrad)" />
                 <path d="M41 124 C45 121 53 123 56 129 L53 134 C48 131 42 130 39 128 Z" fill="url(#botChromeGrad)" />
                 <path d="M39 128 C36 136 43 143 53 142 C57 141 60 136 58 131 C54 127 45 126 39 128 Z" fill="url(#botBlueGrad)" />
               </g>
-              <!-- Right Arm (swings opposite walk stride, waves on hover/click) -->
+              <!-- Right Arm + Palm Repulsor Jet (swings on walk, stabilizes in flight, waves on hover/click) -->
               <g class="astro-arm-r" id="astroArmR">
+                <g class="astro-hand-jet" id="astroHandJetR">
+                  <g class="astro-jet-flame">
+                    <ellipse cx="134" cy="153" rx="12" ry="13" fill="url(#botJetCore)" />
+                    <path d="M126 141 Q137 184 142 139 Z" fill="url(#botJetCone)" />
+                    <path d="M131 141 Q136 166 138 140 Z" fill="url(#botJetInner)" />
+                    <ellipse cx="134" cy="140.5" rx="4.6" ry="2.4" fill="#ffffff" />
+                  </g>
+                </g>
                 <ellipse cx="127" cy="117" rx="9.5" ry="15" transform="rotate(-24 127 117)" fill="url(#botShellGrad)" />
                 <path d="M124 129 C127 123 135 121 139 124 L141 128 C138 130 132 131 127 134 Z" fill="url(#botChromeGrad)" />
                 <path d="M122 131 C120 136 123 141 127 142 C137 143 144 136 141 128 C135 126 126 127 122 131 Z" fill="url(#botBlueGrad)" />

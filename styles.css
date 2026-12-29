@@ -2083,12 +2083,20 @@ html.dark .magnetic-link-primary {
     animation: none;
   }
   .astro-float-rig,
-  .astro-cape-layer,
+  .astro-cape-cloth,
+  .astro-cape-fold,
+  .astro-cape-hem,
   .astro-floor-shadow,
   .astro-antenna,
+  .astro-jet-flame,
+  .astro-landing-ring,
   .astro-bot-btn.is-reacting .astro-float-rig,
-  .astro-bot-btn.is-reacting .astro-arm-r {
+  .astro-bot-btn.is-reacting .astro-arm-r,
+  .astro-bot-btn.is-landing .astro-float-rig {
     animation: none !important;
+  }
+  .astro-spark-layer {
+    display: none;
   }
   .astro-bubble {
     transition: opacity 0.14s ease;
@@ -2244,6 +2252,42 @@ html:not(.dark) .astro-floor-shadow {
   background: radial-gradient(circle, rgba(15, 23, 42, 0.24) 0%, rgba(37, 99, 235, 0.08) 55%, transparent 100%);
 }
 
+.astro-landing-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 15px;
+  width: 74px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 0 8px rgba(251, 191, 36, 0.35);
+  transform: translateX(-50%) scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.astro-bot-btn.is-landing .astro-landing-ring {
+  animation: botLandingRing 0.36s var(--ease-out);
+}
+
+.astro-spark-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.astro-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 15%, #7dd3fc 65%, #fb923c 100%);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.78);
+  pointer-events: none;
+  animation: botSparkTrail 0.44s var(--ease-out) forwards;
+}
+
 .astro-float-rig {
   display: block;
   width: 100%;
@@ -2253,26 +2297,132 @@ html:not(.dark) .astro-floor-shadow {
   animation: botIdleStand 3.8s ease-in-out infinite;
 }
 
-.astro-bot-btn.is-walking .astro-float-rig {
+.astro-bot-btn.is-walking .astro-float-rig,
+.astro-bot-btn.is-rocket-flight .astro-float-rig {
   animation: none;
+}
+
+.astro-bot-btn.is-landing .astro-float-rig {
+  animation: botTouchdown 0.3s var(--ease-out);
+}
+
+/* Iron-Man Chest Arc Reactor & Dual Boot/Hand Boosters (active only during up/down flight) */
+.astro-chest-core {
+  opacity: 0.18;
+  transform-box: view-box;
+  transform-origin: 90px 117px;
+  transition: opacity 0.16s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.astro-bot-btn.is-rocket-flight .astro-chest-core {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.astro-boot-jet,
+.astro-hand-jet {
+  opacity: 0;
+  transform-box: view-box;
+  transform: scale(0.7, 0.2);
+  transition: opacity 0.12s var(--ease-out), transform 0.18s var(--ease-out);
+  will-change: transform, opacity;
+}
+
+#astroBootJetL { transform-origin: 70px 195px; }
+#astroBootJetR { transform-origin: 110px 195px; }
+#astroHandJetL { transform-origin: 46px 140px; }
+#astroHandJetR { transform-origin: 134px 140px; }
+
+.astro-jet-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 4%;
+  will-change: transform, opacity;
+}
+
+.astro-bot-btn.is-rocket-flight .astro-boot-jet,
+.astro-bot-btn.is-rocket-flight .astro-hand-jet {
+  opacity: 1;
+}
+
+.astro-bot-btn.is-rocket-flight .astro-jet-flame {
+  animation: botJetFlare 0.11s ease-in-out infinite alternate;
+}
+
+.astro-bot-btn.is-flying-up .astro-boot-jet {
+  transform: scale(1.14, 1.38);
+}
+
+.astro-bot-btn.is-flying-up .astro-hand-jet {
+  transform: scale(1.06, 1.24);
+}
+
+.astro-bot-btn.is-flying-down .astro-boot-jet {
+  transform: scale(1.02, 0.96);
+}
+
+.astro-bot-btn.is-flying-down .astro-hand-jet {
+  transform: scale(1.08, 1.05);
 }
 
 .astro-leg-l {
   transform-box: view-box;
   transform-origin: 72px 144px;
+  transition: transform 0.2s var(--ease-out);
   will-change: transform;
 }
 
 .astro-leg-r {
   transform-box: view-box;
   transform-origin: 108px 144px;
+  transition: transform 0.2s var(--ease-out);
   will-change: transform;
 }
 
 .astro-arm-l {
   transform-box: view-box;
   transform-origin: 58px 106px;
+  transition: transform 0.22s var(--ease-out);
   will-change: transform;
+}
+
+.astro-arm-r {
+  transform-box: view-box;
+  transform-origin: 121px 106px;
+  transition: transform 0.22s var(--ease-out);
+  will-change: transform;
+}
+
+/* Iron-Man Ascent & Hero Hover-Brake Descent Poses (after base limb rules for clean cascade) */
+.astro-bot-btn.is-flying-up .astro-leg-l {
+  transform: translate(1px, -2px) rotate(1deg);
+}
+
+.astro-bot-btn.is-flying-up .astro-leg-r {
+  transform: translate(-1px, -5px) rotate(-2deg);
+}
+
+.astro-bot-btn.is-flying-down .astro-leg-l {
+  transform: translate(-2px, -3px) rotate(7deg);
+}
+
+.astro-bot-btn.is-flying-down .astro-leg-r {
+  transform: translate(2px, -3px) rotate(-7deg);
+}
+
+.astro-bot-btn.is-flying-up .astro-arm-l {
+  transform: rotate(18deg) translate(-2px, -1px);
+}
+
+.astro-bot-btn.is-flying-up .astro-arm-r {
+  transform: rotate(-18deg) translate(2px, -1px);
+}
+
+.astro-bot-btn.is-flying-down .astro-arm-l {
+  transform: rotate(44deg) translate(-5px, -4px);
+}
+
+.astro-bot-btn.is-flying-down .astro-arm-r {
+  transform: rotate(-44deg) translate(5px, -4px);
 }
 
 .astro-tilt-rig {
@@ -2308,8 +2458,62 @@ html:not(.dark) .astro-floor-shadow {
 
 .astro-cape-layer {
   transform: translateZ(-26px) rotateX(8deg);
-  transform-origin: 55% 48%;
-  animation: botCapeBillow 3.2s ease-in-out infinite;
+  transform-origin: 50% 46%;
+  transition: transform 0.34s var(--ease-out);
+  will-change: transform;
+}
+
+.astro-cape-cloth {
+  transform-box: view-box;
+  transform-origin: 90px 104px;
+  animation: botCapeBillow 2.3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.astro-cape-fold {
+  transform-box: view-box;
+  transform-origin: 90px 108px;
+  animation: botCapeFoldWave 1.55s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.astro-cape-hem {
+  transform-box: view-box;
+  transform-origin: 90px 154px;
+  animation: botCapeHemFlutter 0.95s ease-in-out infinite;
+  will-change: transform;
+}
+
+.astro-bot-btn.bot-trail-left .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(10deg) rotateZ(15deg) skewX(-11deg);
+}
+
+.astro-bot-btn.bot-trail-right .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(10deg) rotateZ(-15deg) skewX(11deg);
+}
+
+.astro-bot-btn.is-flying-up .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(-22deg) scaleY(1.18);
+}
+
+.astro-bot-btn.is-flying-up.bot-trail-left .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(-22deg) rotateZ(11deg) skewX(-7deg) scaleY(1.18);
+}
+
+.astro-bot-btn.is-flying-up.bot-trail-right .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(-22deg) rotateZ(-11deg) skewX(7deg) scaleY(1.18);
+}
+
+.astro-bot-btn.is-flying-down .astro-cape-layer {
+  transform: translateZ(-26px) translateY(-6px) rotateX(34deg);
+}
+
+.astro-bot-btn.is-flying-down.bot-trail-left .astro-cape-layer {
+  transform: translateZ(-26px) translateY(-6px) rotateX(34deg) rotateZ(12deg) skewX(-8deg);
+}
+
+.astro-bot-btn.is-flying-down.bot-trail-right .astro-cape-layer {
+  transform: translateZ(-26px) translateY(-6px) rotateX(34deg) rotateZ(-12deg) skewX(8deg);
 }
 
 .astro-body-layer {
@@ -2346,15 +2550,8 @@ html:not(.dark) .astro-floor-shadow {
   animation: botAntennaSway 3.4s ease-in-out infinite;
 }
 
-.astro-arm-r {
-  transform-box: view-box;
-  transform-origin: 121px 106px;
-  transition: transform 0.24s var(--ease-out);
-  will-change: transform;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .astro-bot-btn:hover .astro-arm-r {
+  .astro-bot-btn:not(.is-rocket-flight):hover .astro-arm-r {
     transform: rotate(-44deg) translate(-2px, -8px);
   }
   .astro-restore-pill:hover {
@@ -2613,8 +2810,19 @@ html:not(.dark) .astro-floor-shadow {
 }
 
 @keyframes botCapeBillow {
-  0%, 100% { transform: translateZ(-26px) rotateX(6deg) rotateY(-3deg); }
-  50% { transform: translateZ(-26px) rotateX(10deg) rotateY(4deg); }
+  0%, 100% { transform: rotateX(4deg) rotateY(-5deg) rotateZ(-2.5deg) skewX(-3deg) scaleY(0.99); }
+  50% { transform: rotateX(12deg) rotateY(7deg) rotateZ(3deg) skewX(4deg) scaleY(1.04); }
+}
+
+@keyframes botCapeFoldWave {
+  0%, 100% { transform: skewX(4deg) scaleX(0.96); opacity: 0.78; }
+  50% { transform: skewX(-5deg) scaleX(1.05); opacity: 1; }
+}
+
+@keyframes botCapeHemFlutter {
+  0%, 100% { transform: rotateZ(-4.5deg) skewX(-7deg) scaleY(0.96); }
+  35% { transform: rotateZ(2.5deg) skewX(5deg) scaleY(1.07); }
+  70% { transform: rotateZ(4.5deg) skewX(7deg) scaleY(0.98); }
 }
 
 @keyframes botAntennaSway {
@@ -2632,6 +2840,27 @@ html:not(.dark) .astro-floor-shadow {
 @keyframes botWaveArm {
   0%, 100% { transform: rotate(-42deg) translate(-2px, -8px); }
   50% { transform: rotate(-72deg) translate(-5px, -11px); }
+}
+
+@keyframes botJetFlare {
+  from { transform: scale(0.94, 0.9); opacity: 0.88; }
+  to { transform: scale(1.12, 1.24); opacity: 1; }
+}
+
+@keyframes botTouchdown {
+  0% { transform: translate3d(0, -4px, 0) scale(0.98, 1.03); }
+  45% { transform: translate3d(0, 4px, 0) scale(1.05, 0.94); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@keyframes botLandingRing {
+  0% { transform: translateX(-50%) scale(0.35); opacity: 0.92; }
+  100% { transform: translateX(-50%) scale(1.55); opacity: 0; }
+}
+
+@keyframes botSparkTrail {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.95; }
+  100% { transform: translate3d(var(--sx, 0px), var(--sy, 26px), 0) scale(0.15); opacity: 0; }
 }
 
 /* Responsive & Mobile Alignment */

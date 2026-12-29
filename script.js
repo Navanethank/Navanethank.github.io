@@ -589,12 +589,12 @@ function renderPreviewMarkup(project) {
         <svg class="spark-svg" viewBox="0 0 240 54" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="churnArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.0" />
+              <stop offset="0%" stop-color="#8ba2b8" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#8ba2b8" stop-opacity="0.0" />
             </linearGradient>
           </defs>
           <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10 L236 52 L4 52 Z" fill="url(#churnArea)" />
-          <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10" stroke="#fbbf24" stroke-width="2" />
+          <path d="M4 42 C35 34, 65 14, 98 20 C130 26, 160 8, 195 15 L236 10" stroke="#8ba2b8" stroke-width="2" />
         </svg>
       </div>`;
   } else if (project.id === "nebula-mail") {
@@ -633,9 +633,9 @@ function renderPreviewMarkup(project) {
     visualHtml = `
       <div class="ui-panel-box">
         <svg class="spark-svg" viewBox="0 0 240 54" fill="none" aria-hidden="true">
-          <path d="M4 44 L44 36 L82 28 L120 14 L158 22 L198 11 L236 18" stroke="#f59e0b" stroke-width="2" />
-          <circle cx="120" cy="14" r="3.5" fill="#fbbf24" />
-          <circle cx="198" cy="11" r="3.5" fill="#fb923c" />
+          <path d="M4 44 L44 36 L82 28 L120 14 L158 22 L198 11 L236 18" stroke="#6f89a2" stroke-width="2" />
+          <circle cx="120" cy="14" r="3.5" fill="#9db4c8" />
+          <circle cx="198" cy="11" r="3.5" fill="#8ba2b8" />
         </svg>
       </div>`;
   }
@@ -1297,7 +1297,7 @@ function initSmoothScroll() {
     (e) => {
       if (e.ctrlKey || e.metaKey) return;
       if (!projectModal.hidden || !certModal.hidden || !cmdModal.hidden) return;
-      if (e.target.closest(".modal-dialog, .cmd-list, .nav-links.open")) return;
+      if (e.target.closest(".modal-dialog, .cmd-list, .nav-links.open, .astro-chat-log")) return;
 
       e.preventDefault();
       if (anchorAnimId) {
@@ -1366,8 +1366,8 @@ function initParticleBackground() {
   function createParticles() {
     const isMobile = width < 768;
     const count = isMobile ? 48 : Math.min(95, Math.max(60, Math.round((width * height) / 15500)));
-    const darkPalette = ["#fafafa", "#fbbf24", "#fb923c"];
-    const lightPalette = ["#44403c", "#b45309", "#c2410c"];
+    const darkPalette = ["#cbd5e1", "#8ba2b8", "#64748b"];
+    const lightPalette = ["#475569", "#64748b", "#334155"];
     const palette = document.documentElement.classList.contains("dark") ? darkPalette : lightPalette;
 
     particles = Array.from({ length: count }, (_, i) => ({
@@ -1393,8 +1393,8 @@ function initParticleBackground() {
 
   function drawFrame() {
     const isDark = document.documentElement.classList.contains("dark");
-    const darkPalette = ["#fafafa", "#fbbf24", "#fb923c"];
-    const lightPalette = ["#44403c", "#b45309", "#c2410c"];
+    const darkPalette = ["#cbd5e1", "#8ba2b8", "#64748b"];
+    const lightPalette = ["#475569", "#64748b", "#334155"];
     const palette = isDark ? darkPalette : lightPalette;
     const linkDist = width < 768 ? 110 : 148;
     const mouseDist = 175;
@@ -1420,10 +1420,10 @@ function initParticleBackground() {
         const distSq = dx * dx + dy * dy;
         if (distSq < linkDist * linkDist) {
           const dist = Math.sqrt(distSq);
-          const alpha = (1 - dist / linkDist) * (isDark ? 0.22 : 0.15);
+          const alpha = (1 - dist / linkDist) * (isDark ? 0.16 : 0.12);
           ctx.strokeStyle = isDark
-            ? `rgba(253, 230, 138, ${alpha.toFixed(3)})`
-            : `rgba(120, 113, 108, ${alpha.toFixed(3)})`;
+            ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -1439,10 +1439,10 @@ function initParticleBackground() {
         const mDistSq = mdx * mdx + mdy * mdy;
         if (mDistSq < mouseDist * mouseDist) {
           const mDist = Math.sqrt(mDistSq);
-          const mAlpha = (1 - mDist / mouseDist) * (isDark ? 0.36 : 0.24);
+          const mAlpha = (1 - mDist / mouseDist) * (isDark ? 0.28 : 0.2);
           ctx.strokeStyle = isDark
-            ? `rgba(251, 191, 36, ${mAlpha.toFixed(3)})`
-            : `rgba(180, 83, 9, ${mAlpha.toFixed(3)})`;
+            ? `rgba(157, 180, 200, ${mAlpha.toFixed(3)})`
+            : `rgba(51, 65, 85, ${mAlpha.toFixed(3)})`;
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -1452,7 +1452,7 @@ function initParticleBackground() {
       }
 
       ctx.fillStyle = palette[p.colorIdx];
-      ctx.globalAlpha = isDark ? 0.78 : 0.58;
+      ctx.globalAlpha = isDark ? 0.62 : 0.48;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1551,8 +1551,8 @@ function initHeroGlobe() {
       currentTiltX += (targetTiltX - currentTiltX) * 0.04;
     }
 
-    const cx = width * 0.52;
-    const cy = height * 0.48;
+    const cx = width * 0.5;
+    const cy = height * 0.5;
     const radius = Math.min(width, height) * (width < 768 ? 0.34 : 0.38);
     const cosY = Math.cos(rotY);
     const sinY = Math.sin(rotY);
@@ -1579,10 +1579,10 @@ function initHeroGlobe() {
       const b = projected[edges[e][1]];
       const avgZ = (a.z + b.z) * 0.5;
       if (avgZ < -0.55) continue;
-      const alpha = ((avgZ + 1) * 0.5) * (isDark ? 0.16 : 0.09);
+      const alpha = ((avgZ + 1) * 0.5) * (isDark ? 0.13 : 0.08);
       ctx.strokeStyle = isDark
-        ? `rgba(251, 191, 36, ${alpha.toFixed(3)})`
-        : `rgba(180, 83, 9, ${alpha.toFixed(3)})`;
+        ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
+        : `rgba(71, 85, 105, ${alpha.toFixed(3)})`;
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       ctx.moveTo(a.sx, a.sy);
@@ -1594,10 +1594,10 @@ function initHeroGlobe() {
     for (let i = 0; i < projected.length; i++) {
       const p = projected[i];
       const depth = (p.z + 1) * 0.5;
-      const alpha = (0.08 + depth * 0.34) * (isDark ? 1 : 0.75);
+      const alpha = (0.07 + depth * 0.28) * (isDark ? 1 : 0.72);
       ctx.fillStyle = i % 3 === 0
-        ? (isDark ? `rgba(251, 146, 60, ${alpha.toFixed(3)})` : `rgba(194, 65, 12, ${alpha.toFixed(3)})`)
-        : (isDark ? `rgba(251, 191, 36, ${alpha.toFixed(3)})` : `rgba(180, 83, 9, ${alpha.toFixed(3)})`);
+        ? (isDark ? `rgba(203, 213, 225, ${alpha.toFixed(3)})` : `rgba(51, 65, 85, ${alpha.toFixed(3)})`)
+        : (isDark ? `rgba(139, 162, 184, ${alpha.toFixed(3)})` : `rgba(91, 115, 140, ${alpha.toFixed(3)})`);
       ctx.beginPath();
       ctx.arc(p.sx, p.sy, 1 + depth * 1.15, 0, Math.PI * 2);
       ctx.fill();
@@ -1633,6 +1633,730 @@ function initHeroGlobe() {
   render();
 }
 
+// Layer 3: Autonomous 3D Walking Bot (#astroBotDock) — roams randomly across webpage containers & chats on click
+function initAstroBot() {
+  const dock = document.getElementById("astroBotDock");
+  const stageWrap = document.getElementById("astroStageWrap");
+  const botBtn = document.getElementById("astroBotBtn");
+  const floatRig = document.getElementById("astroFloatRig");
+  const tiltRig = document.getElementById("astroTiltRig");
+  const headRig = document.getElementById("astroHeadRig");
+  const eyeTrack = document.getElementById("astroEyeTrack");
+  const legL = document.getElementById("astroLegL");
+  const legR = document.getElementById("astroLegR");
+  const armL = document.getElementById("astroArmL");
+  const armR = document.getElementById("astroArmR");
+  const floorShadow = botBtn ? botBtn.querySelector(".astro-floor-shadow") : null;
+  const bubble = document.getElementById("astroBotBubble");
+  const bubbleBadge = document.getElementById("astroBubbleBadge");
+  const bubbleClose = document.getElementById("astroBubbleClose");
+  const chatLog = document.getElementById("astroChatLog");
+  const chatForm = document.getElementById("astroChatForm");
+  const chatInput = document.getElementById("astroChatInput");
+  const minBtn = document.getElementById("astroMinBtn");
+  const restoreBtn = document.getElementById("astroRestoreBtn");
+  if (!dock || !stageWrap || !botBtn || !floatRig || !tiltRig || !headRig || !eyeTrack || !legL || !legR || !armL || !armR) return;
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const CONTAINER_SELECTOR = [
+    ".hero-metrics-bar",
+    ".pillar-card",
+    ".evidence-card",
+    ".skill-bento-card",
+    ".featured-project-card",
+    ".project-card-surface",
+    ".timeline-list",
+    ".cert-card",
+    ".contact-card"
+  ].join(", ");
+
+  let curX = 0;
+  let curY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let stepArcStartY = 0;
+  let stepArcTotalDist = 1;
+  let maxMoveSpeed = 120;
+
+  let curRx = 2;
+  let curRy = 0;
+  let idleLookRx = 2;
+  let idleLookRy = 0;
+
+  let walkPhase = 0;
+  let strideStrength = 0;
+  let isWalking = false;
+  let isHoveringBot = false;
+  let facingDir = 1; // +1 right, -1 left
+
+  let animRaf = null;
+  let lastFrameAt = 0;
+  let blinkTimer = null;
+  let reactTimer = null;
+  let wanderTimer = null;
+  let scrollSyncTimer = null;
+  let isMinimized = false;
+  let currentContainer = null;
+  let hasGreeted = false;
+
+  function getContainerLabel(el) {
+    if (!el) return "the page";
+    if (el.classList.contains("hero-metrics-bar")) return "Hero Highlights";
+    if (el.classList.contains("timeline-list")) return "Experience & Education";
+    if (el.classList.contains("contact-card")) return "Contact Form";
+    const h = el.querySelector("h3, .ev-src");
+    return h ? h.textContent.trim().replace(/\s*↗\s*$/, "") : "a portfolio card";
+  }
+
+  function updateBubblePlacement(stageX, stageViewportTop) {
+    if (!bubble) return;
+    const w = stageWrap.offsetWidth || 146;
+    const viewW = document.documentElement.clientWidth || window.innerWidth;
+    const bubbleW = Math.min(315, viewW - 24);
+    const idealLeft = (w - bubbleW) * 0.5;
+    const minLeft = 12 - stageX;
+    const maxLeft = viewW - 12 - bubbleW - stageX;
+    const clampedLeft = Math.max(minLeft, Math.min(maxLeft, idealLeft));
+
+    bubble.style.left = `${clampedLeft.toFixed(1)}px`;
+    bubble.style.right = "auto";
+    bubble.classList.toggle("bubble-below", stageViewportTop < 330);
+  }
+
+  function getContainerBounds(el) {
+    const r = el.getBoundingClientRect();
+    const w = stageWrap.offsetWidth || 146;
+    const h = stageWrap.offsetHeight || 178;
+    const viewW = document.documentElement.clientWidth || window.innerWidth;
+    // Align dark sneaker soles (SVG y=195 of 220) cleanly onto the container's top border
+    const soleOffset = h * (195 / 220);
+    const minX = Math.max(10, Math.min(viewW - w - 10, r.left + window.scrollX + 10));
+    const maxX = Math.max(minX, Math.min(viewW - w - 10, r.right + window.scrollX - w - 10));
+    const y = Math.max(76, r.top + window.scrollY - soleOffset + 2);
+    return { minX, maxX, y, width: r.width, w };
+  }
+
+  function computeRandomSpot(el) {
+    const b = getContainerBounds(el);
+    const span = b.maxX - b.minX;
+    let x = b.minX + Math.random() * Math.max(0, span);
+    if (el === currentContainer && span >= 34 && Math.abs(x - curX) < 32) {
+      x = curX > b.minX + span * 0.5 ? b.minX + span * 0.14 : b.minX + span * 0.86;
+    }
+    return { x, y: b.y };
+  }
+
+  function clearWander() {
+    clearTimeout(wanderTimer);
+    wanderTimer = null;
+  }
+
+  function isChatOpen() {
+    return Boolean(bubble && !bubble.hidden);
+  }
+
+  function getAllContainers() {
+    return Array.from(document.querySelectorAll(CONTAINER_SELECTOR)).filter((el) => el.offsetParent !== null);
+  }
+
+  function pickRandomContainer(preferInView = true) {
+    const all = getAllContainers();
+    if (!all.length) return null;
+
+    if (preferInView) {
+      // Roam primarily among containers around the visible area (+ adjacent band) so the user watches it explore
+      const near = all.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > -120 && r.top < window.innerHeight + 220;
+      });
+      if (near.length > 1) {
+        const others = near.filter((el) => el !== currentContainer);
+        return others[Math.floor(Math.random() * others.length)];
+      }
+      if (near.length === 1 && Math.random() < 0.65) {
+        return near[0];
+      }
+    }
+
+    const pool = all.length > 1 ? all.filter((el) => el !== currentContainer) : all;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function scheduleWander() {
+    clearWander();
+    if (prefersReduced || isMinimized || isHoveringBot || isChatOpen()) return;
+
+    const wait = 1600 + Math.random() * 1900;
+    wanderTimer = setTimeout(() => {
+      if (isMinimized || prefersReduced || isHoveringBot || isChatOpen()) return;
+
+      // Autonomous choice: 45% stroll along current container ledge, 55% walk to another random container on the page
+      const b = currentContainer && currentContainer.isConnected ? getContainerBounds(currentContainer) : null;
+      const canStrollWide = b && b.maxX - b.minX >= 48;
+      if (canStrollWide && Math.random() < 0.45) {
+        const spot = computeRandomSpot(currentContainer);
+        idleLookRy = spot.x >= curX ? 14 : -14;
+        walkTo(spot.x, spot.y, 118);
+      } else {
+        const nextEl = pickRandomContainer(true);
+        if (nextEl) {
+          goToContainer(nextEl, false);
+        } else if (currentContainer && currentContainer.isConnected) {
+          const spot = computeRandomSpot(currentContainer);
+          walkTo(spot.x, spot.y, 115);
+        } else {
+          idleLookRy = idleLookRy > 0 ? -12 : 12;
+          scheduleAnimation();
+          scheduleWander();
+        }
+      }
+    }, wait);
+  }
+
+  function applyPose(arcLift = 0) {
+    stageWrap.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY - arcLift).toFixed(1)}px, 0)`;
+    updateBubblePlacement(curX, curY - window.scrollY);
+
+    const s = strideStrength;
+    const sinP = Math.sin(walkPhase);
+    const cosP = Math.cos(walkPhase);
+
+    if (s > 0.008) {
+      const liftL = Math.max(0, sinP) * 8.5 * s;
+      const liftR = Math.max(0, -sinP) * 8.5 * s;
+      const swingL = cosP * 20 * s * facingDir;
+      const swingR = -cosP * 20 * s * facingDir;
+      const stepBounce = Math.abs(sinP) * 4.2 * s;
+      const hipRoll = cosP * 2.6 * s;
+
+      legL.style.transform = `translateY(${(-liftL).toFixed(2)}px) rotate(${swingL.toFixed(2)}deg)`;
+      legR.style.transform = `translateY(${(-liftR).toFixed(2)}px) rotate(${swingR.toFixed(2)}deg)`;
+      armL.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+      if (!isHoveringBot && !botBtn.classList.contains("is-reacting")) {
+        armR.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+      } else {
+        armR.style.transform = "";
+      }
+      floatRig.style.transform = `translate3d(0, ${(-stepBounce).toFixed(2)}px, 0) rotateZ(${hipRoll.toFixed(2)}deg)`;
+      if (floorShadow) {
+        const shScale = Math.max(0.75, 1 - stepBounce * 0.035 - arcLift * 0.008);
+        floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
+      }
+    } else {
+      legL.style.transform = "";
+      legR.style.transform = "";
+      armL.style.transform = "";
+      armR.style.transform = "";
+      floatRig.style.transform = "";
+      if (floorShadow) {
+        floorShadow.style.transform = "translateX(-50%) scale(1)";
+      }
+    }
+
+    // Smooth 3D head & torso turn toward walking direction (never chasing pointer!)
+    tiltRig.style.transform = `rotateX(${(curRx * 0.42).toFixed(2)}deg) rotateY(${(curRy * 0.55).toFixed(2)}deg)`;
+    headRig.style.transform = `translateZ(10px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+    const ex = Math.max(-7.5, Math.min(7.5, curRy * 0.32));
+    const ey = Math.max(-4.5, Math.min(4.5, -curRx * 0.28));
+    eyeTrack.style.transform = `translate(${ex.toFixed(2)}px, ${ey.toFixed(2)}px)`;
+  }
+
+  function tick(now) {
+    if (isMinimized || prefersReduced) {
+      animRaf = null;
+      lastFrameAt = 0;
+      return;
+    }
+
+    const dt = lastFrameAt ? Math.min(0.05, (now - lastFrameAt) / 1000) : 0.016;
+    lastFrameAt = now;
+
+    const dx = targetX - curX;
+    const dy = targetY - curY;
+    const dist = Math.hypot(dx, dy);
+    let arcLift = 0;
+
+    if (dist > 1.2) {
+      isWalking = true;
+      botBtn.classList.add("is-walking");
+      if (Math.abs(dx) > 4) {
+        facingDir = dx >= 0 ? 1 : -1;
+      }
+
+      const easeSpeed = dist < 26 ? maxMoveSpeed * (0.35 + (dist / 26) * 0.65) : maxMoveSpeed;
+      const step = Math.min(dist, easeSpeed * dt);
+      curX += (dx / dist) * step;
+      curY += (dy / dist) * step;
+
+      const verticalSpan = Math.abs(targetY - stepArcStartY);
+      if (verticalSpan > 18 && stepArcTotalDist > 10) {
+        const progress = 1 - Math.min(1, dist / stepArcTotalDist);
+        arcLift = Math.sin(progress * Math.PI) * Math.min(24, verticalSpan * 0.16);
+      }
+
+      const cadence = Math.max(7.2, Math.min(15.5, easeSpeed * 0.075));
+      walkPhase += cadence * dt;
+      strideStrength += (1 - strideStrength) * Math.min(1, dt * 14);
+    } else {
+      curX = targetX;
+      curY = targetY;
+      if (isWalking) {
+        isWalking = false;
+        botBtn.classList.remove("is-walking");
+        // Curious glance left/right on arrival
+        idleLookRy = Math.random() < 0.5 ? -8 : 8;
+        idleLookRx = 2;
+        scheduleWander();
+      }
+      strideStrength += (0 - strideStrength) * Math.min(1, dt * 14);
+      if (strideStrength < 0.01) {
+        strideStrength = 0;
+        walkPhase = 0;
+      }
+    }
+
+    const goalRx = isChatOpen() ? 1 : isWalking ? -4 : idleLookRx;
+    const goalRy = isChatOpen() ? 0 : isWalking ? facingDir * 24 : idleLookRy;
+    curRx += (goalRx - curRx) * Math.min(1, dt * 10);
+    curRy += (goalRy - curRy) * Math.min(1, dt * 10);
+
+    applyPose(arcLift);
+
+    const needsMore =
+      dist > 1.2 ||
+      strideStrength > 0.01 ||
+      Math.abs(goalRx - curRx) > 0.08 ||
+      Math.abs(goalRy - curRy) > 0.08;
+
+    if (needsMore) {
+      animRaf = requestAnimationFrame(tick);
+    } else {
+      curRx = goalRx;
+      curRy = goalRy;
+      applyPose(0);
+      animRaf = null;
+      lastFrameAt = 0;
+    }
+  }
+
+  function scheduleAnimation() {
+    if (!animRaf && !prefersReduced && !isMinimized) {
+      lastFrameAt = 0;
+      animRaf = requestAnimationFrame(tick);
+    }
+  }
+
+  function walkTo(nx, ny, speed = 120) {
+    targetX = nx;
+    targetY = ny;
+    stepArcStartY = curY;
+    stepArcTotalDist = Math.max(1, Math.hypot(nx - curX, ny - curY));
+    maxMoveSpeed = speed;
+    scheduleAnimation();
+  }
+
+  function goToContainer(el, instant = false) {
+    if (!el || !el.isConnected || isMinimized) return;
+
+    if (currentContainer && currentContainer !== el) {
+      currentContainer.removeAttribute("data-bot-perched");
+    }
+    currentContainer = el;
+    currentContainer.setAttribute("data-bot-perched", "true");
+
+    const spot = computeRandomSpot(el);
+    if (instant || prefersReduced) {
+      curX = spot.x;
+      curY = spot.y;
+      targetX = spot.x;
+      targetY = spot.y;
+      isWalking = false;
+      strideStrength = 0;
+      botBtn.classList.remove("is-walking");
+      applyPose(0);
+      if (!prefersReduced) scheduleWander();
+    } else {
+      const dist = Math.hypot(spot.x - curX, spot.y - curY);
+      const speed = Math.max(165, Math.min(720, 165 + dist * 0.55));
+      clearWander();
+      walkTo(spot.x, spot.y, speed);
+    }
+  }
+
+  function syncVisibleArea(instant = false) {
+    if (isMinimized || isChatOpen()) return;
+    if (currentContainer && currentContainer.isConnected) {
+      const r = currentContainer.getBoundingClientRect();
+      if (r.top >= 65 && r.top <= window.innerHeight - 30) {
+        if (instant) goToContainer(currentContainer, true);
+        return;
+      }
+    }
+    const nextEl = pickRandomContainer(true);
+    if (nextEl) goToContainer(nextEl, instant);
+  }
+
+  // Only pause wandering while pointer rests directly on the bot so clicking it is effortless
+  if (finePointer) {
+    stageWrap.addEventListener("pointerenter", () => {
+      isHoveringBot = true;
+      clearWander();
+      idleLookRx = 0;
+      idleLookRy = 0;
+      scheduleAnimation();
+    });
+    stageWrap.addEventListener("pointerleave", () => {
+      isHoveringBot = false;
+      if (!isWalking && !isChatOpen()) scheduleWander();
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (isMinimized) return;
+      updateBubblePlacement(curX, curY - window.scrollY);
+      clearTimeout(scrollSyncTimer);
+      scrollSyncTimer = setTimeout(() => {
+        if (isChatOpen()) return;
+        const botViewportTop = curY - window.scrollY;
+        if (botViewportTop < -90 || botViewportTop > window.innerHeight + 90) {
+          syncVisibleArea(false);
+        }
+      }, 220);
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "resize",
+    () => {
+      if (!isMinimized) {
+        if (currentContainer && currentContainer.isConnected) {
+          goToContainer(currentContainer, true);
+        } else {
+          syncVisibleArea(true);
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  ["projectFilters", "certFilters", "skillTierFilters"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", () => {
+        setTimeout(() => {
+          if (currentContainer && !currentContainer.isConnected) {
+            currentContainer = null;
+            const nextEl = pickRandomContainer(true);
+            if (nextEl) goToContainer(nextEl, false);
+          }
+        }, 40);
+      });
+    }
+  });
+
+  // Conversational Mini-Chat Engine grounded in live portfolio data
+  function appendMessage(role, text, actions = []) {
+    if (!chatLog) return;
+    const msg = document.createElement("div");
+    msg.className = `astro-msg ${role === "user" ? "astro-msg-user" : "astro-msg-bot"}`;
+    const p = document.createElement("div");
+    p.textContent = text;
+    msg.appendChild(p);
+
+    if (actions.length) {
+      const wrap = document.createElement("div");
+      wrap.className = "astro-msg-actions";
+      actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "astro-msg-action";
+        btn.textContent = act.label;
+        btn.addEventListener("click", () => {
+          if (act.projectId) {
+            setBubbleOpen(false);
+            openProjectModal(act.projectId);
+          } else if (act.scroll) {
+            setBubbleOpen(false);
+            smoothScrollToHash(act.scroll);
+          } else if (act.cmd) {
+            setBubbleOpen(false);
+            openCmdPalette();
+          } else if (act.copyEmail) {
+            copyEmail("Navanethank123@gmail.com");
+          } else if (act.url) {
+            window.open(act.url, "_blank", "noopener,noreferrer");
+          }
+        });
+        wrap.appendChild(btn);
+      });
+      msg.appendChild(wrap);
+    }
+
+    chatLog.appendChild(msg);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function buildBotResponse(rawInput) {
+    const q = rawInput.trim().toLowerCase();
+
+    if (/^(hi|hello|hey|yo|sup|hola|good\s*(morning|afternoon|evening))\b/.test(q)) {
+      return {
+        text: `Hi there! I'm ML-BOT — currently taking a stroll near ${getContainerLabel(currentContainer)}. What would you like to explore on Navanethan's portfolio?`,
+        actions: [
+          { label: "Top ML work →", scroll: "#projects" },
+          { label: "Quick Search ⌘K", cmd: true }
+        ]
+      };
+    }
+
+    if (q.includes("how are you") || q.includes("who are you") || q.includes("your name")) {
+      return {
+        text: "I'm ML-BOT, Navanethan's autonomous 3D companion! I wander freely around his portfolio cards and can tell you all about his ML systems, skills, and credentials.",
+        actions: [{ label: "See Capabilities →", scroll: "#skills" }]
+      };
+    }
+
+    if (q.includes("walk") || q.includes("move") || q.includes("roam") || q.includes("stop")) {
+      return {
+        text: "I love walking across the page on my own! Close this chat box anytime and I'll hop back to strolling randomly around the containers."
+      };
+    }
+
+    // Specific project lookup
+    const projectMap = [
+      { keys: ["optisupply", "forecast", "inventory", "demand", "wape", "lightgbm"], id: "optisupply" },
+      { keys: ["credit", "risk", "loan", "fastapi"], id: "credit-risk" },
+      { keys: ["churn", "netflix", "streamlit"], id: "churn" },
+      { keys: ["nebula", "mail", "gmail", "voice"], id: "nebula-mail" },
+      { keys: ["fieldsync", "field", "territory", "beat", "sqlite"], id: "fieldsync" },
+      { keys: ["priberry", "skill tag", "jd"], id: "priberry" },
+      { keys: ["job board", "funnel", "1206", "1,206"], id: "job-board" },
+      { keys: ["spam", "email detection", "nltk"], id: "spam-detection" },
+      { keys: ["forest", "fire", "algerian"], id: "forest-fire" }
+    ];
+    for (const entry of projectMap) {
+      if (entry.keys.some((k) => q.includes(k))) {
+        const p = PROJECTS.find((item) => item.id === entry.id);
+        if (p) {
+          const metricStr = p.metrics.slice(0, 2).map((m) => `${m.label}: ${m.value}`).join(" · ");
+          const actions = [{ label: "Open case study ↗", projectId: p.id }];
+          if (p.repoUrl) actions.push({ label: "GitHub Code ↗", url: p.repoUrl });
+          return {
+            text: `${p.title} — ${p.summary} (${metricStr}).`,
+            actions
+          };
+        }
+      }
+    }
+
+    if (q.includes("project") || q.includes("work") || q.includes("build") || q.includes("best") || q.includes("top") || q.includes("ml")) {
+      return {
+        text: "Navanethan has 9 case studies across ML, NLP, analytics, and full-stack AI — led by OptiSupply AI (17.1% WAPE LightGBM quantile forecasting), Credit Risk Intelligence (FastAPI + React + SHAP), and Job Board Funnel Analytics (1,206 records).",
+        actions: [
+          { label: "Inspect OptiSupply AI ↗", projectId: "optisupply" },
+          { label: "All 9 Projects →", scroll: "#projects" }
+        ]
+      };
+    }
+
+    if (q.includes("skill") || q.includes("stack") || q.includes("tech") || q.includes("language") || q.includes("tool") || q.includes("python") || q.includes("react") || q.includes("sql") || q.includes("docker")) {
+      const matched = [];
+      SKILL_GROUPS.forEach((g) =>
+        g.items.forEach((item) => {
+          if (q.includes(item.name.toLowerCase())) matched.push(`${item.name} (${item.tier})`);
+        })
+      );
+      if (matched.length) {
+        return {
+          text: `Yes — ${matched.join(", ")} is in his stack! Across his builds he combines Python, Pandas, LightGBM/XGBoost, SHAP, FastAPI, Flask, Streamlit, React, TypeScript, SQL/MySQL, and MongoDB.`,
+          actions: [{ label: "Filter Skills →", scroll: "#skills" }]
+        };
+      }
+      return {
+        text: "Core stack: Python, SQL/MySQL, TypeScript, JavaScript, LightGBM, XGBoost, Scikit-learn, SHAP, Pandas, FastAPI, Flask, Streamlit, React, MongoDB Atlas, SQLite, and Docker.",
+        actions: [{ label: "Explore Capabilities →", scroll: "#skills" }]
+      };
+    }
+
+    if (q.includes("cert") || q.includes("intern") || q.includes("experience") || q.includes("zaalima") || q.includes("coursera") || q.includes("udemy") || q.includes("award")) {
+      return {
+        text: `He holds ${CERTIFICATES.length} verified certificates & honors — including Zaalima Data Analytics Assessment (Score 49/50), Python Internship at Odugaatech, CodeBind Web Development training, TPT Ideathon 3rd Prize, and Udemy/Coursera credentials.`,
+        actions: [{ label: "View Certificates →", scroll: "#certificates" }]
+      };
+    }
+
+    if (q.includes("who") || q.includes("navanethan") || q.includes("about") || q.includes("educat") || q.includes("cgpa") || q.includes("college") || q.includes("kct") || q.includes("diploma")) {
+      return {
+        text: "Navanethan K is a B.Tech Information Technology undergraduate at Kumaraguru College of Technology (2023–2027, CGPA 7.2) with a Diploma in CSE from Thiagarajar Polytechnic College, focused on end-to-end ML, explainable AI, and full-stack apps.",
+        actions: [{ label: "Read About section →", scroll: "#about" }]
+      };
+    }
+
+    if (q.includes("contact") || q.includes("email") || q.includes("hire") || q.includes("reach") || q.includes("github") || q.includes("linkedin") || q.includes("resume")) {
+      return {
+        text: "You can reach Navanethan directly at Navanethank123@gmail.com, on GitHub (Navanethank), or via LinkedIn — he's open to Data Analyst, ML Engineer, and Full-Stack AI roles.",
+        actions: [
+          { label: "Copy email", copyEmail: true },
+          { label: "Contact form →", scroll: "#contact" },
+          { label: "GitHub ↗", url: "https://github.com/Navanethank" }
+        ]
+      };
+    }
+
+    if (q.includes("search") || q.includes("find")) {
+      return {
+        text: "Want to jump straight to any project, section, or certificate? Open Quick Search anytime with Ctrl+K (⌘K).",
+        actions: [{ label: "Open Search ⌘K", cmd: true }]
+      };
+    }
+
+    return {
+      text: "Great question! Try asking me about Navanethan's top ML projects (like OptiSupply AI or Credit Risk), his technical skills, education/CGPA, 16 certifications, or contact info.",
+      actions: [
+        { label: "Browse Projects →", scroll: "#projects" },
+        { label: "Open Search ⌘K", cmd: true }
+      ]
+    };
+  }
+
+  function handleUserMessage(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    appendMessage("user", clean);
+    triggerReaction();
+    const reply = buildBotResponse(clean);
+    setTimeout(() => {
+      appendMessage("bot", reply.text, reply.actions || []);
+    }, 180);
+  }
+
+  function scheduleBlink() {
+    if (prefersReduced) return;
+    const wait = 2600 + Math.random() * 2500;
+    blinkTimer = setTimeout(() => {
+      if (!isMinimized && !document.hidden) {
+        botBtn.classList.add("is-blinking");
+        setTimeout(() => botBtn.classList.remove("is-blinking"), 130);
+      }
+      scheduleBlink();
+    }, wait);
+  }
+  scheduleBlink();
+
+  function triggerReaction() {
+    botBtn.classList.remove("is-reacting");
+    void botBtn.offsetWidth;
+    botBtn.classList.add("is-reacting");
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(() => botBtn.classList.remove("is-reacting"), 950);
+  }
+
+  function setBubbleOpen(open) {
+    if (!bubble) return;
+    if (open) {
+      clearWander();
+      targetX = curX;
+      targetY = curY;
+      stepArcStartY = curY;
+      isWalking = false;
+      botBtn.classList.remove("is-walking");
+      if (bubbleBadge) bubbleBadge.textContent = "ML-BOT · CHATTING";
+      updateBubblePlacement(curX, curY - window.scrollY);
+      bubble.hidden = false;
+      requestAnimationFrame(() => bubble.classList.add("open"));
+      botBtn.setAttribute("aria-expanded", "true");
+      scheduleAnimation();
+
+      if (!hasGreeted) {
+        hasGreeted = true;
+        appendMessage(
+          "bot",
+          `Hey! I was just exploring ${getContainerLabel(currentContainer)}. Ask me about Navanethan's ML projects, skills, certificates, or say hi!`,
+          [{ label: "Quick Search ⌘K", cmd: true }]
+        );
+      }
+      if (finePointer && chatInput) {
+        setTimeout(() => chatInput.focus(), 60);
+      }
+    } else {
+      bubble.classList.remove("open");
+      botBtn.setAttribute("aria-expanded", "false");
+      if (bubbleBadge) bubbleBadge.textContent = "ML-BOT · ROAMING";
+      setTimeout(() => {
+        if (!bubble.classList.contains("open")) bubble.hidden = true;
+      }, 190);
+      if (!isWalking) scheduleWander();
+    }
+  }
+
+  botBtn.addEventListener("click", () => {
+    triggerReaction();
+    const nextOpen = bubble ? bubble.hidden || !bubble.classList.contains("open") : false;
+    setBubbleOpen(nextOpen);
+  });
+
+  if (bubbleClose) {
+    bubbleClose.addEventListener("click", () => setBubbleOpen(false));
+  }
+
+  if (chatForm && chatInput) {
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = chatInput.value;
+      if (!val.trim()) return;
+      chatInput.value = "";
+      handleUserMessage(val);
+    });
+  }
+
+  dock.querySelectorAll("[data-bot-ask]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      handleUserMessage(btn.dataset.botAsk);
+    });
+  });
+
+  if (minBtn && restoreBtn) {
+    minBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isMinimized = true;
+      clearWander();
+      setBubbleOpen(false);
+      if (currentContainer) currentContainer.removeAttribute("data-bot-perched");
+      dock.classList.add("is-minimized");
+      restoreBtn.hidden = false;
+    });
+    restoreBtn.addEventListener("click", () => {
+      isMinimized = false;
+      dock.classList.remove("is-minimized");
+      restoreBtn.hidden = true;
+      syncVisibleArea(true);
+      triggerReaction();
+      scheduleWander();
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (bubble && !bubble.hidden && !dock.contains(e.target)) {
+      setBubbleOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bubble && !bubble.hidden) {
+      setBubbleOpen(false);
+    }
+  });
+
+  requestAnimationFrame(() => syncVisibleArea(true));
+  window.addEventListener("load", () => {
+    if (!isMinimized) syncVisibleArea(true);
+  });
+}
+
 // Init
 document.getElementById("yearNow").textContent = String(new Date().getFullYear());
 renderMarquee();
@@ -1641,5 +2365,6 @@ renderProjects("all");
 renderCertificates("all");
 initParticleBackground();
 initHeroGlobe();
+initAstroBot();
 initSmoothScroll();
 initReveals();

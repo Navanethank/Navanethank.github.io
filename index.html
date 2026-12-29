@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
   <title>Navanethan K — Applied AI, ML &amp; Data Portfolio</title>
   <meta
     name="description"
@@ -255,7 +255,7 @@
           </div>
 
           <div class="header-right-controls">
-            <p class="header-helper">Filter by depth—cyan dots indicate tools shipped inside portfolio builds.</p>
+            <p class="header-helper">Filter by depth—highlighted dots indicate tools shipped inside portfolio builds.</p>
             <div class="pill-filter-row" id="skillTierFilters" role="tablist" aria-label="Skill tiers">
               <button type="button" class="pill-filter active" data-tier="all">All tiers</button>
               <button type="button" class="pill-filter" data-tier="built">Built with</button>
@@ -555,6 +555,213 @@
       <div class="cmd-list" id="cmdList"></div>
     </div>
   </div>
+
+  <!-- Interactive 3D Animated Bot Companion -->
+  <aside class="astro-bot-dock" id="astroBotDock" aria-label="Interactive 3D assistant bot">
+    <div class="astro-stage-wrap" id="astroStageWrap">
+      <div class="astro-bubble" id="astroBotBubble" role="dialog" aria-label="Chat with ML-BOT" hidden>
+        <div class="astro-bubble-head">
+          <div class="astro-bubble-title">
+            <span class="astro-live-dot" aria-hidden="true"></span>
+            <span class="astro-bubble-badge" id="astroBubbleBadge">ML-BOT · CHATTING</span>
+          </div>
+          <button type="button" class="astro-bubble-close" id="astroBubbleClose" aria-label="Close chat">✕</button>
+        </div>
+
+        <div class="astro-chat-log" id="astroChatLog" aria-live="polite"></div>
+
+        <div class="astro-chat-prompts" id="astroChatPrompts">
+          <button type="button" class="astro-chip-btn" data-bot-ask="Who is Navanethan?">About him</button>
+          <button type="button" class="astro-chip-btn" data-bot-ask="Show top ML projects">ML projects</button>
+          <button type="button" class="astro-chip-btn" data-bot-ask="What are his skills?">Skills</button>
+          <button type="button" class="astro-chip-btn" data-bot-ask="How to contact him?">Contact</button>
+        </div>
+
+        <form class="astro-chat-form" id="astroChatForm">
+          <input
+            type="text"
+            class="astro-chat-input"
+            id="astroChatInput"
+            placeholder="Ask me anything..."
+            autocomplete="off"
+            maxlength="180"
+            aria-label="Message ML-BOT"
+          />
+          <button type="submit" class="astro-chat-send" aria-label="Send message">↑</button>
+        </form>
+      </div>
+
+      <button type="button" class="astro-min-btn" id="astroMinBtn" aria-label="Minimize 3D bot" title="Minimize bot">–</button>
+
+      <button type="button" class="astro-bot-btn" id="astroBotBtn" aria-label="Interact with 3D animated bot" aria-expanded="false">
+        <span class="astro-floor-shadow" aria-hidden="true"></span>
+        <span class="astro-float-rig" id="astroFloatRig" aria-hidden="true">
+          <span class="astro-tilt-rig" id="astroTiltRig">
+            <!-- Back Layer: Translucent Cyan Cape (Z = -26px) -->
+            <svg class="astro-layer astro-cape-layer" viewBox="0 0 180 220" fill="none">
+              <defs>
+                <linearGradient id="botCapeGrad" x1="40" y1="90" x2="155" y2="175" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.92" />
+                  <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.86" />
+                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.8" />
+                </linearGradient>
+              </defs>
+              <path d="M56 105 C76 96 124 94 148 112 C156 124 152 152 146 168 C122 158 88 158 58 148 Z" fill="url(#botCapeGrad)" />
+              <path d="M56 105 C88 100 124 100 148 112" stroke="#67e8f9" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round" />
+            </svg>
+
+            <!-- Mid Layer: Grounded Legs + Astro Sneakers + Torso (Z = 0..6px) -->
+            <svg class="astro-layer astro-body-layer" viewBox="0 0 180 220" fill="none">
+              <defs>
+                <radialGradient id="botShellGrad" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="52%" stop-color="#eef2f6" />
+                  <stop offset="85%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </radialGradient>
+                <linearGradient id="botBlueGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" />
+                  <stop offset="55%" stop-color="#2563eb" />
+                  <stop offset="100%" stop-color="#1d4ed8" />
+                </linearGradient>
+                <linearGradient id="botChromeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#64748b" />
+                  <stop offset="35%" stop-color="#f8fafc" />
+                  <stop offset="65%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#475569" />
+                </linearGradient>
+              </defs>
+
+              <!-- Left Leg & Walking Boot (sole grounded at y=195) -->
+              <g class="astro-leg-l" id="astroLegL">
+                <ellipse cx="72" cy="158" rx="9.5" ry="18" fill="url(#botShellGrad)" />
+                <path d="M62 170 C68 168 77 168 82 170 L81 177 C75 176 68 176 62 177 Z" fill="url(#botBlueGrad)" />
+                <path d="M61 176 L82 176 L84 185 C77 187 67 187 59 185 Z" fill="url(#botChromeGrad)" />
+                <path d="M57 185 C61 180 79 180 84 185 L85 192 C85 194 56 194 56 192 Z" fill="url(#botBlueGrad)" />
+                <rect x="55" y="191.5" width="31" height="3.8" rx="1.9" fill="#0f172a" />
+                <rect x="57" y="190" width="27" height="1.5" rx="0.75" fill="#38bdf8" fill-opacity="0.8" />
+              </g>
+
+              <!-- Right Leg & Walking Boot (sole grounded at y=195) -->
+              <g class="astro-leg-r" id="astroLegR">
+                <ellipse cx="108" cy="158" rx="9.5" ry="18" fill="url(#botShellGrad)" />
+                <path d="M98 170 C103 168 112 168 118 170 L118 177 C112 176 105 176 99 177 Z" fill="url(#botBlueGrad)" />
+                <path d="M98 176 L119 176 L121 185 C113 187 103 187 96 185 Z" fill="url(#botChromeGrad)" />
+                <path d="M96 185 C101 180 119 180 123 185 L124 192 C124 194 95 194 95 192 Z" fill="url(#botBlueGrad)" />
+                <rect x="94" y="191.5" width="31" height="3.8" rx="1.9" fill="#0f172a" />
+                <rect x="96" y="190" width="27" height="1.5" rx="0.75" fill="#38bdf8" fill-opacity="0.8" />
+              </g>
+
+              <!-- Torso -->
+              <path d="M58 112 C56 136 67 156 90 156 C113 156 124 136 122 112 C119 101 106 96 90 96 C74 96 61 101 58 112 Z" fill="url(#botShellGrad)" />
+              <!-- Cobalt Blue V-Bib -->
+              <path d="M68 100 C78 97 102 97 112 100 C108 116 99 135 90 139 C81 135 72 116 68 100 Z" fill="url(#botBlueGrad)" />
+              <!-- Chin AO Shadow -->
+              <ellipse cx="90" cy="103" rx="22" ry="6" fill="#0f172a" fill-opacity="0.22" />
+            </svg>
+
+            <!-- Fore Arm Layer (Z = +12px) -->
+            <svg class="astro-layer astro-arms-layer" viewBox="0 0 180 220" fill="none">
+              <!-- Left Arm -->
+              <g class="astro-arm-l" id="astroArmL">
+                <ellipse cx="53" cy="117" rx="9.5" ry="15" transform="rotate(24 53 117)" fill="url(#botShellGrad)" />
+                <path d="M41 124 C45 121 53 123 56 129 L53 134 C48 131 42 130 39 128 Z" fill="url(#botChromeGrad)" />
+                <path d="M39 128 C36 136 43 143 53 142 C57 141 60 136 58 131 C54 127 45 126 39 128 Z" fill="url(#botBlueGrad)" />
+              </g>
+              <!-- Right Arm (swings opposite walk stride, waves on hover/click) -->
+              <g class="astro-arm-r" id="astroArmR">
+                <ellipse cx="127" cy="117" rx="9.5" ry="15" transform="rotate(-24 127 117)" fill="url(#botShellGrad)" />
+                <path d="M124 129 C127 123 135 121 139 124 L141 128 C138 130 132 131 127 134 Z" fill="url(#botChromeGrad)" />
+                <path d="M122 131 C120 136 123 141 127 142 C137 143 144 136 141 128 C135 126 126 127 122 131 Z" fill="url(#botBlueGrad)" />
+              </g>
+            </svg>
+
+            <!-- Head 3D Group (rotates independently in 3D space!) -->
+            <span class="astro-head-rig" id="astroHeadRig">
+              <!-- Head Rear Shell + Ear Caps (Z = -10px for genuine turning parallax) -->
+              <svg class="astro-layer astro-head-back" viewBox="0 0 180 220" fill="none">
+                <circle cx="43" cy="68" r="14" fill="url(#botBlueGrad)" />
+                <circle cx="137" cy="68" r="14" fill="url(#botBlueGrad)" />
+                <path d="M48 44 C56 32 72 28 90 28 C108 28 124 32 132 44 C136 52 135 66 132 74 C120 62 60 62 48 74 C45 66 44 52 48 44 Z" fill="url(#botBlueGrad)" />
+              </svg>
+
+              <!-- Head Main Ceramic Helmet + Antenna (Z = 0px) -->
+              <svg class="astro-layer astro-head-shell" viewBox="0 0 180 220" fill="none">
+                <defs>
+                  <radialGradient id="botHeadBallGlow" cx="38%" cy="32%" r="65%">
+                    <stop offset="0%" stop-color="#e0f2fe" />
+                    <stop offset="50%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#0284c7" />
+                  </radialGradient>
+                </defs>
+                <!-- Antenna Stalk + Cyan Orb -->
+                <g class="astro-antenna">
+                  <path d="M88 34 C86 21 91 13 98 11" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" />
+                  <circle cx="101" cy="11" r="9" fill="#38bdf8" fill-opacity="0.28" />
+                  <circle cx="101" cy="11" r="5.5" fill="url(#botHeadBallGlow)" />
+                </g>
+                <!-- Main Ceramic White Head -->
+                <rect x="42" y="34" width="96" height="72" rx="34" fill="url(#botShellGrad)" />
+                <!-- Top Cobalt Crown Rim -->
+                <path d="M47 52 C54 38 71 33 90 33 C109 33 126 38 133 52 C121 43 106 40 90 40 C74 40 59 43 47 52 Z" fill="url(#botBlueGrad)" />
+              </svg>
+
+              <!-- Visor Screen (Z = +12px) -->
+              <svg class="astro-layer astro-head-visor" viewBox="0 0 180 220" fill="none">
+                <defs>
+                  <linearGradient id="botVisorGrad" x1="50" y1="44" x2="132" y2="104" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0c111d" />
+                    <stop offset="55%" stop-color="#030508" />
+                    <stop offset="100%" stop-color="#000000" />
+                  </linearGradient>
+                </defs>
+                <rect x="48" y="44" width="84" height="58" rx="23" fill="url(#botVisorGrad)" stroke="#1e293b" stroke-width="1.2" />
+              </svg>
+
+              <!-- Recessed LED Pixel-Dot Eyes (Z = +16px, shift smoothly inside visor) -->
+              <svg class="astro-layer astro-head-eyes" id="astroEyesSvg" viewBox="0 0 180 220" fill="none">
+                <defs>
+                  <pattern id="botLedGrid" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+                    <circle cx="1.6" cy="1.6" r="1.15" fill="#60a5fa" />
+                    <circle cx="1.6" cy="1.6" r="0.6" fill="#bae6fd" />
+                  </pattern>
+                  <filter id="botEyeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="2.4" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g class="astro-eye-track" id="astroEyeTrack" filter="url(#botEyeGlow)">
+                  <g class="astro-eye-normal">
+                    <ellipse cx="75" cy="77" rx="13" ry="13.5" fill="#1d4ed8" fill-opacity="0.35" />
+                    <ellipse cx="75" cy="77" rx="12" ry="12.5" fill="url(#botLedGrid)" />
+                    <ellipse cx="105" cy="79" rx="11.5" ry="10.5" fill="#1d4ed8" fill-opacity="0.35" />
+                    <ellipse cx="105" cy="79" rx="10.5" ry="9.5" fill="url(#botLedGrid)" />
+                  </g>
+                  <g class="astro-eye-happy">
+                    <path d="M64 78 Q75 66 86 78" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" fill="none" />
+                    <path d="M95 79 Q105 68 115 79" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" fill="none" />
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Outer Glass Specular Highlight (Z = +22px, creates true glass depth over eyes) -->
+              <svg class="astro-layer astro-head-glass" viewBox="0 0 180 220" fill="none">
+                <path d="M56 54 C67 47 94 46 114 49 C96 54 71 58 56 69 C53 63 54 57 56 54 Z" fill="#ffffff" fill-opacity="0.14" />
+              </svg>
+            </span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <button type="button" class="astro-restore-pill" id="astroRestoreBtn" hidden>
+      <span class="astro-restore-dot" aria-hidden="true"></span>
+      <span>3D Bot</span>
+    </button>
+  </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

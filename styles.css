@@ -1,45 +1,45 @@
 :root {
-  --background: #fafaf9;
-  --foreground: #0c0a09;
+  --background: #f8f9fb;
+  --foreground: #111318;
   --card: #ffffff;
   --surface-elevated: #ffffff;
-  --muted: #f0efec;
-  --muted-foreground: #57534e;
-  --primary: #b45309;
+  --muted: #eef1f4;
+  --muted-foreground: #555f6e;
+  --primary: #334155;
   --primary-foreground: #ffffff;
-  --secondary: #c2410c;
-  --accent: #fef3c7;
-  --accent-primary: #b45309;
-  --accent-secondary: #c2410c;
-  --border: rgba(12, 10, 9, 0.11);
-  --border-subtle: rgba(12, 10, 9, 0.08);
-  --grid-line: rgba(12, 10, 9, 0.045);
-  --glow-primary: rgba(180, 83, 9, 0.14);
-  --glow-secondary: rgba(194, 65, 12, 0.11);
-  --stroke-wordmark: rgba(12, 10, 9, 0.12);
+  --secondary: #475569;
+  --accent: #e6ecf2;
+  --accent-primary: #334155;
+  --accent-secondary: #5b738c;
+  --border: rgba(17, 19, 24, 0.1);
+  --border-subtle: rgba(17, 19, 24, 0.06);
+  --grid-line: rgba(17, 19, 24, 0.04);
+  --glow-primary: rgba(51, 65, 85, 0.1);
+  --glow-secondary: rgba(91, 115, 140, 0.09);
+  --stroke-wordmark: rgba(17, 19, 24, 0.1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 html.dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #111216;
-  --surface-elevated: #17181f;
-  --muted: #1b1c24;
-  --muted-foreground: #a1a1aa;
-  --primary: #f59e0b;
-  --primary-foreground: #09090b;
-  --secondary: #fbbf24;
-  --accent: #221a0c;
-  --accent-primary: #fbbf24;
-  --accent-secondary: #fb923c;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --grid-line: rgba(251, 191, 36, 0.04);
-  --glow-primary: rgba(245, 158, 11, 0.2);
-  --glow-secondary: rgba(251, 146, 60, 0.15);
-  --stroke-wordmark: rgba(250, 250, 250, 0.11);
+  --background: #0b0d11;
+  --foreground: #edf1f5;
+  --card: #12151b;
+  --surface-elevated: #181c24;
+  --muted: #1c212b;
+  --muted-foreground: #8d98a8;
+  --primary: #dce4ec;
+  --primary-foreground: #0b0d11;
+  --secondary: #94a8bd;
+  --accent: #1b212a;
+  --accent-primary: #cbd5e1;
+  --accent-secondary: #8ba2b8;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --grid-line: rgba(148, 163, 184, 0.035);
+  --glow-primary: rgba(148, 163, 184, 0.12);
+  --glow-secondary: rgba(139, 162, 184, 0.1);
+  --stroke-wordmark: rgba(237, 241, 245, 0.09);
 }
 
 ::selection {
@@ -199,11 +199,11 @@ button {
 }
 
 .section-tinted {
-  background: rgba(240, 239, 236, 0.65);
+  background: rgba(238, 241, 244, 0.65);
 }
 
 html.dark .section-tinted {
-  background: rgba(20, 20, 25, 0.72);
+  background: rgba(18, 21, 27, 0.72);
 }
 
 main,
@@ -374,13 +374,13 @@ html:not(.dark) .icon-sun { display: none; }
 }
 
 html.dark .magnetic-link-primary {
-  color: #09090b;
-  background: linear-gradient(110deg, #fbbf24, #fb923c);
+  color: #0b0d11;
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
 }
 
 .magnetic-link-primary:hover {
   transform: scale(0.975);
-  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.28);
+  box-shadow: 0 8px 22px rgba(148, 163, 184, 0.16);
 }
 
 .magnetic-link-outline {
@@ -543,8 +543,8 @@ html.dark .magnetic-link-primary {
   background: var(--border);
 }
 
-.vf-dots span:nth-child(1) { background: #fbbf24; }
-.vf-dots span:nth-child(2) { background: #fb923c; }
+.vf-dots span:nth-child(1) { background: #94a3b8; }
+.vf-dots span:nth-child(2) { background: #8ba2b8; }
 
 .vf-tag {
   font-family: "JetBrains Mono", monospace;
@@ -567,8 +567,8 @@ html.dark .magnetic-link-primary {
   display: grid;
   place-items: center;
   font-weight: 600;
-  color: #07090e;
-  background: linear-gradient(120deg, #a78bfa, #22d3ee);
+  color: #0b0d11;
+  background: linear-gradient(120deg, #cbd5e1, #8ba2b8);
 }
 
 .vf-name {
@@ -598,7 +598,7 @@ html.dark .magnetic-link-primary {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22d3ee;
+  background: #8ba2b8;
 }
 
 .vf-signal-box {
@@ -1030,7 +1030,7 @@ html.dark .magnetic-link-primary {
 .featured-project-card:hover,
 .project-card-surface:hover {
   border-color: color-mix(in oklab, var(--accent-secondary) 38%, var(--border));
-  box-shadow: 0 20px 50px rgba(245, 158, 11, 0.11);
+  box-shadow: 0 18px 44px rgba(100, 116, 139, 0.12);
 }
 
 .featured-body {
@@ -1310,14 +1310,14 @@ html.dark .magnetic-link-primary {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #6f89a2, #9db4c8);
 }
 
 .shap-fill-neg {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #fb923c, #f43f5e);
+  background: linear-gradient(90deg, #94828b, #b38890);
 }
 
 .mini-list-row {
@@ -1337,11 +1337,11 @@ html.dark .magnetic-link-primary {
 }
 
 .mini-pill-cyan {
-  color: #fbbf24;
+  color: #9db4c8;
 }
 
 .mini-pill-violet {
-  color: #fb923c;
+  color: #b49aa6;
 }
 
 .spark-svg {
@@ -1568,7 +1568,7 @@ html.dark .magnetic-link-primary {
 .cert-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in oklab, var(--accent-secondary) 40%, var(--border));
-  box-shadow: 0 16px 38px rgba(245, 158, 11, 0.1);
+  box-shadow: 0 14px 34px rgba(100, 116, 139, 0.1);
 }
 
 .cert-card-body {
@@ -2082,28 +2082,556 @@ html.dark .magnetic-link-primary {
   .modal-dialog {
     animation: none;
   }
+  .astro-float-rig,
+  .astro-cape-layer,
+  .astro-floor-shadow,
+  .astro-antenna,
+  .astro-bot-btn.is-reacting .astro-float-rig,
+  .astro-bot-btn.is-reacting .astro-arm-r {
+    animation: none !important;
+  }
+  .astro-bubble {
+    transition: opacity 0.14s ease;
+    transform: none !important;
+  }
+  .astro-stage-wrap {
+    transition: none !important;
+  }
 }
 
 /* Toast */
 .toast {
   position: fixed;
   bottom: 1.5rem;
-  right: 1.5rem;
+  left: 50%;
   z-index: 120;
-  padding: 0.68rem 1rem;
+  padding: 0.68rem 1.05rem;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--card);
   font-size: 0.84rem;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate(-50%, 8px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
 }
 
 .toast.show {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
+}
+
+/* 3D Animated Astro Bot Companion (Perches on active/hovered containers) */
+.astro-bot-dock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 55;
+  pointer-events: none;
+}
+
+.astro-stage-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 146px;
+  height: 178px;
+  pointer-events: auto;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.32));
+}
+
+html:not(.dark) .astro-stage-wrap {
+  filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.16));
+}
+
+.astro-bot-dock.is-minimized .astro-stage-wrap {
+  display: none;
+}
+
+[data-bot-perched="true"] {
+  border-color: color-mix(in oklab, var(--accent-secondary) 42%, var(--border));
+}
+
+.astro-min-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.astro-min-btn:hover {
+  opacity: 1;
+  color: var(--foreground);
+  border-color: var(--accent-secondary);
+}
+
+.astro-restore-pill {
+  position: fixed;
+  right: clamp(0.85rem, 2.2vw, 1.5rem);
+  bottom: clamp(0.85rem, 2.2vw, 1.5rem);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  backdrop-filter: blur(14px);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s ease;
+}
+
+.astro-restore-pill[hidden] {
+  display: none;
+}
+
+.astro-restore-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.astro-bot-btn {
+  position: relative;
+  width: 146px;
+  height: 178px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.astro-floor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 82px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.56) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 100%);
+  transform: translateX(-50%) scale(1);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+html:not(.dark) .astro-floor-shadow {
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.24) 0%, rgba(37, 99, 235, 0.08) 55%, transparent 100%);
+}
+
+.astro-float-rig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  perspective: 820px;
+  transform-style: preserve-3d;
+  animation: botIdleStand 3.8s ease-in-out infinite;
+}
+
+.astro-bot-btn.is-walking .astro-float-rig {
+  animation: none;
+}
+
+.astro-leg-l {
+  transform-box: view-box;
+  transform-origin: 72px 144px;
+  will-change: transform;
+}
+
+.astro-leg-r {
+  transform-box: view-box;
+  transform-origin: 108px 144px;
+  will-change: transform;
+}
+
+.astro-arm-l {
+  transform-box: view-box;
+  transform-origin: 58px 106px;
+  will-change: transform;
+}
+
+.astro-tilt-rig {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.22s var(--ease-out);
+}
+
+.astro-bot-btn.is-reacting .astro-float-rig {
+  animation: botBoostJump 0.72s var(--ease-out);
+}
+
+.astro-head-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 42%;
+  will-change: transform;
+}
+
+.astro-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.astro-cape-layer {
+  transform: translateZ(-26px) rotateX(8deg);
+  transform-origin: 55% 48%;
+  animation: botCapeBillow 3.2s ease-in-out infinite;
+}
+
+.astro-body-layer {
+  transform: translateZ(0px);
+}
+
+.astro-arms-layer {
+  transform: translateZ(11px);
+}
+
+.astro-head-back {
+  transform: translateZ(-10px);
+}
+
+.astro-head-shell {
+  transform: translateZ(0px);
+}
+
+.astro-head-visor {
+  transform: translateZ(12px);
+}
+
+.astro-head-eyes {
+  transform: translateZ(16px);
+}
+
+.astro-head-glass {
+  transform: translateZ(22px);
+}
+
+.astro-antenna {
+  transform-box: view-box;
+  transform-origin: 89px 34px;
+  animation: botAntennaSway 3.4s ease-in-out infinite;
+}
+
+.astro-arm-r {
+  transform-box: view-box;
+  transform-origin: 121px 106px;
+  transition: transform 0.24s var(--ease-out);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .astro-bot-btn:hover .astro-arm-r {
+    transform: rotate(-44deg) translate(-2px, -8px);
+  }
+  .astro-restore-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-secondary);
+  }
+}
+
+.astro-bot-btn.is-reacting .astro-arm-r {
+  animation: botWaveArm 0.65s var(--ease-out) 2;
+}
+
+.astro-eye-track {
+  transform-origin: 90px 78px;
+  transition: transform 0.14s var(--ease-out);
+}
+
+.astro-eye-normal {
+  transform-origin: 90px 78px;
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.astro-bot-btn.is-blinking .astro-eye-normal {
+  transform: scaleY(0.08);
+}
+
+.astro-eye-happy {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.astro-bot-btn.is-reacting .astro-eye-normal {
+  opacity: 0;
+}
+
+.astro-bot-btn.is-reacting .astro-eye-happy {
+  opacity: 1;
+}
+
+/* Bot Interactive Chat Popover */
+.astro-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  pointer-events: auto;
+  width: min(315px, calc(100vw - 24px));
+  padding: 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 96%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.astro-bubble.bubble-below {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform-origin: top center;
+  transform: translateY(-6px) scale(0.95);
+}
+
+.astro-bubble.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.astro-bubble[hidden] {
+  display: none;
+}
+
+.astro-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.astro-bubble-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.astro-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+}
+
+.astro-bubble-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-secondary);
+}
+
+.astro-bubble-close {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.astro-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  max-height: min(195px, 34vh);
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.astro-msg {
+  max-width: 92%;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  animation: botMsgIn 0.16s var(--ease-out);
+}
+
+.astro-msg-bot {
+  align-self: flex-start;
+  background: var(--muted);
+  color: var(--foreground);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.astro-msg-user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom-right-radius: 0.25rem;
+}
+
+.astro-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-top: 0.42rem;
+}
+
+.astro-msg-action {
+  padding: 0.24rem 0.58rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.69rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.astro-msg-action:hover {
+  border-color: var(--accent-secondary);
+  color: var(--accent-secondary);
+}
+
+.astro-chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.astro-chip-btn {
+  padding: 0.28rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.astro-chip-btn:hover {
+  border-color: var(--accent-secondary);
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.astro-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.28rem 0.28rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.astro-chat-form:focus-within {
+  border-color: var(--accent-secondary);
+}
+
+.astro-chat-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.astro-chat-send {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, transform 0.15s var(--ease-out);
+}
+
+.astro-chat-send:active {
+  transform: scale(0.94);
+}
+
+@keyframes botMsgIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes botIdleStand {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -1.8px, 0); }
+}
+
+@keyframes botCapeBillow {
+  0%, 100% { transform: translateZ(-26px) rotateX(6deg) rotateY(-3deg); }
+  50% { transform: translateZ(-26px) rotateX(10deg) rotateY(4deg); }
+}
+
+@keyframes botAntennaSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes botBoostJump {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  35% { transform: translate3d(0, -16px, 0) scale(1.03); }
+  70% { transform: translate3d(0, -2px, 0) scale(0.985, 1.015); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes botWaveArm {
+  0%, 100% { transform: rotate(-42deg) translate(-2px, -8px); }
+  50% { transform: rotate(-72deg) translate(-5px, -11px); }
 }
 
 /* Responsive & Mobile Alignment */
@@ -2429,8 +2957,35 @@ html.dark .magnetic-link-primary {
   .toast {
     left: 1rem;
     right: 1rem;
+    transform: translateY(8px);
     bottom: calc(1rem + env(safe-area-inset-bottom));
     text-align: center;
+  }
+  .toast.show {
+    transform: translateY(0);
+  }
+  .astro-bot-dock {
+    top: 0;
+    left: 0;
+  }
+  .astro-stage-wrap {
+    width: 98px;
+    height: 120px;
+  }
+  .astro-bot-btn {
+    width: 98px;
+    height: 120px;
+  }
+  .astro-floor-shadow {
+    width: 56px;
+    height: 8px;
+    bottom: 10px;
+  }
+  .astro-min-btn {
+    width: 22px;
+    height: 22px;
+    top: 2px;
+    right: 2px;
   }
 }
 

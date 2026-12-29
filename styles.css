@@ -2298,6 +2298,7 @@ html:not(.dark) .astro-floor-shadow {
 }
 
 .astro-bot-btn.is-walking .astro-float-rig,
+.astro-bot-btn.is-hopping .astro-float-rig,
 .astro-bot-btn.is-rocket-flight .astro-float-rig {
   animation: none;
 }
@@ -2425,6 +2426,23 @@ html:not(.dark) .astro-floor-shadow {
   transform: rotate(-44deg) translate(5px, -4px);
 }
 
+/* Nimble Gutter Hop Pose (placed after base limb rules for clean cascade) */
+.astro-bot-btn.is-hopping .astro-leg-l {
+  transform: translate(1px, -4px) rotate(10deg);
+}
+
+.astro-bot-btn.is-hopping .astro-leg-r {
+  transform: translate(-1px, -5px) rotate(-10deg);
+}
+
+.astro-bot-btn.is-hopping .astro-arm-l {
+  transform: rotate(28deg) translate(-2px, -2px);
+}
+
+.astro-bot-btn.is-hopping .astro-arm-r {
+  transform: rotate(-28deg) translate(2px, -2px);
+}
+
 .astro-tilt-rig {
   position: relative;
   display: block;
@@ -2432,7 +2450,6 @@ html:not(.dark) .astro-floor-shadow {
   height: 100%;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.22s var(--ease-out);
 }
 
 .astro-bot-btn.is-reacting .astro-float-rig {
@@ -2490,6 +2507,18 @@ html:not(.dark) .astro-floor-shadow {
 
 .astro-bot-btn.bot-trail-right .astro-cape-layer {
   transform: translateZ(-26px) rotateX(10deg) rotateZ(-15deg) skewX(11deg);
+}
+
+.astro-bot-btn.is-hopping .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(18deg);
+}
+
+.astro-bot-btn.is-hopping.bot-trail-left .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(18deg) rotateZ(11deg) skewX(-7deg);
+}
+
+.astro-bot-btn.is-hopping.bot-trail-right .astro-cape-layer {
+  transform: translateZ(-26px) rotateX(18deg) rotateZ(-11deg) skewX(7deg);
 }
 
 .astro-bot-btn.is-flying-up .astro-cape-layer {
@@ -2566,7 +2595,6 @@ html:not(.dark) .astro-floor-shadow {
 
 .astro-eye-track {
   transform-origin: 90px 78px;
-  transition: transform 0.14s var(--ease-out);
 }
 
 .astro-eye-normal {

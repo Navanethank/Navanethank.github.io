@@ -1633,7 +1633,7 @@ function initHeroGlobe() {
   render();
 }
 
-// Layer 3: Autonomous 3D Walking Bot (#astroBotDock) — roams randomly across webpage containers & chats on click
+// Layer 3: Waypoint-Driven 3D Bot (#astroBotDock) — serpentine pathing, gutter hops, Iron Man vertical boosters & click-to-chat
 function initAstroBot() {
   const dock = document.getElementById("astroBotDock");
   const stageWrap = document.getElementById("astroStageWrap");
@@ -1664,35 +1664,42 @@ function initAstroBot() {
     ".hero-metrics-bar",
     ".pillar-card",
     ".evidence-card",
+    ".marquee-wrap",
     ".skill-bento-card",
     ".featured-project-card",
     ".project-card-surface",
-    ".timeline-list",
+    ".timeline-entry",
     ".cert-card",
-    ".contact-card"
+    ".contact-card",
+    ".footer-bottom"
   ].join(", ");
 
   let curX = 0;
   let curY = 0;
-  let targetX = 0;
-  let targetY = 0;
-  let stepArcStartY = 0;
-  let stepArcTotalDist = 1;
-  let maxMoveSpeed = 120;
-
-  let curRx = 2;
-  let curRy = 0;
+  let curBodyRx = 0;
+  let curBodyRy = 0;
+  let curHeadRx = 2;
+  let curHeadRy = 0;
   let idleLookRx = 2;
   let idleLookRy = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let hasPointer = false;
 
   let walkPhase = 0;
   let strideStrength = 0;
   let isWalking = false;
+  let isHopping = false;
   let isRocketFlight = false;
-  let flightDir = 0; // -1 ascending (Iron Man takeoff), +1 descending (hover landing)
+  let flightDir = 0; // -1 ascending, +1 descending
   let isHoveringBot = false;
   let facingDir = 1; // +1 right, -1 left
   let curTiltZ = 0;
+
+  let waypointQueue = [];
+  let activeWp = null;
+  let heroWingSide = 1;
+  let tourCycleCount = 0;
 
   let animRaf = null;
   let lastFrameAt = 0;
@@ -1709,8 +1716,9 @@ function initAstroBot() {
   function getContainerLabel(el) {
     if (!el) return "the page";
     if (el.classList.contains("hero-metrics-bar")) return "Hero Highlights";
-    if (el.classList.contains("timeline-list")) return "Experience & Education";
+    if (el.classList.contains("marquee-wrap")) return "Tech Stack Stream";
     if (el.classList.contains("contact-card")) return "Contact Form";
+    if (el.classList.contains("footer-bottom")) return "Page Footer";
     const h = el.querySelector("h3, .ev-src");
     return h ? h.textContent.trim().replace(/\s*↗\s*$/, "") : "a portfolio card";
   }
@@ -1740,17 +1748,37 @@ function initAstroBot() {
     const minX = Math.max(10, Math.min(viewW - w - 10, r.left + window.scrollX + 10));
     const maxX = Math.max(minX, Math.min(viewW - w - 10, r.right + window.scrollX - w - 10));
     const y = Math.max(76, r.top + window.scrollY - soleOffset + 2);
-    return { minX, maxX, y, width: r.width, w };
+    return { minX, maxX, y, width: r.width, w, cx: r.left + window.scrollX + r.width * 0.5 };
   }
 
-  function computeRandomSpot(el) {
+  // Pick safe resting zones that keep centered Hero CTAs and timeline text unobstructed
+  function getSafeRestX(el, approachSide = 0) {
     const b = getContainerBounds(el);
     const span = b.maxX - b.minX;
-    let x = b.minX + Math.random() * Math.max(0, span);
-    if (el === currentContainer && span >= 34 && Math.abs(x - curX) < 32) {
-      x = curX > b.minX + span * 0.5 ? b.minX + span * 0.14 : b.minX + span * 0.86;
+    if (span <= 8) return b.minX;
+
+    if (el.classList.contains("hero-metrics-bar")) {
+      return approachSide < 0 || heroWingSide < 0
+        ? b.minX + span * 0.08
+        : b.minX + span * 0.92;
     }
-    return { x, y: b.y };
+    if (el.classList.contains("timeline-entry")) {
+      return b.minX + span * 0.86;
+    }
+    if (el.classList.contains("marquee-wrap")) {
+      return approachSide < 0 ? b.minX + span * 0.16 : b.minX + span * 0.84;
+    }
+    if (el.classList.contains("featured-project-card")) {
+      return approachSide < 0 ? b.minX + span * 0.2 : b.minX + span * 0.82;
+    }
+    if (el.classList.contains("contact-card")) {
+      return approachSide < 0 ? b.minX + span * 0.22 : b.minX + span * 0.8;
+    }
+    if (el.classList.contains("footer-bottom")) {
+      return approachSide < 0 ? b.minX + span * 0.25 : b.minX + span * 0.78;
+    }
+    const ratio = approachSide < 0 ? 0.34 : approachSide > 0 ? 0.66 : 0.5;
+    return b.minX + span * ratio;
   }
 
   function clearWander() {
@@ -1766,73 +1794,244 @@ function initAstroBot() {
     return Array.from(document.querySelectorAll(CONTAINER_SELECTOR)).filter((el) => el.offsetParent !== null);
   }
 
-  function pickRandomContainer(preferInView = true, strictInView = false) {
+  // Arrange containers into clean horizontal rows & serpentine tour order (L->R, drop down, R->L, drop down...)
+  function buildSerpentineTour(inViewOnly = true) {
     const all = getAllContainers();
-    if (!all.length) return null;
+    if (!all.length) return [];
 
-    if (strictInView) {
+    let pool = all;
+    if (inViewOnly) {
       const visible = all.filter((el) => {
         const r = el.getBoundingClientRect();
-        return r.top >= 72 && r.top <= window.innerHeight - 36 && el !== currentContainer;
+        return r.bottom > 64 && r.top < window.innerHeight - 24;
       });
-      if (visible.length) {
-        return visible[Math.floor(Math.random() * visible.length)];
+      if (visible.length) pool = visible;
+    }
+
+    const items = pool.map((el) => {
+      const b = getContainerBounds(el);
+      return { el, y: b.y, cx: b.cx };
+    });
+    items.sort((a, b) => a.y - b.y || a.cx - b.cx);
+
+    const rows = [];
+    for (const item of items) {
+      const lastRow = rows[rows.length - 1];
+      if (!lastRow || Math.abs(item.y - lastRow[0].y) > 34) {
+        rows.push([item]);
+      } else {
+        lastRow.push(item);
       }
     }
 
-    if (preferInView) {
-      // Roam across visible containers and adjacent vertical rows so up/down booster flights happen regularly
-      const near = all.filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.bottom > -200 && r.top < window.innerHeight + 480;
-      });
-      if (near.length > 1) {
-        const others = near.filter((el) => el !== currentContainer);
-        if (currentContainer && currentContainer.isConnected) {
-          const curTop = currentContainer.getBoundingClientRect().top;
-          const diffRow = others.filter((el) => Math.abs(el.getBoundingClientRect().top - curTop) > 28);
-          if (diffRow.length && Math.random() < 0.72) {
-            return diffRow[Math.floor(Math.random() * diffRow.length)];
-          }
-        }
-        return others[Math.floor(Math.random() * others.length)];
-      }
-      if (near.length === 1 && all.length > 1 && Math.random() < 0.45) {
-        return near[0];
-      }
-    }
-
-    const pool = all.length > 1 ? all.filter((el) => el !== currentContainer) : all;
-    return pool[Math.floor(Math.random() * pool.length)];
+    const ordered = [];
+    rows.forEach((row, rowIdx) => {
+      row.sort((a, b) => (rowIdx % 2 === 0 ? a.cx - b.cx : b.cx - a.cx));
+      row.forEach((item) => ordered.push(item.el));
+    });
+    return ordered;
   }
 
-  function scheduleWander() {
+  function pickNextTourContainer(strictInView = false) {
+    const tour = buildSerpentineTour(true);
+    if (!tour.length) return null;
+
+    if (strictInView) {
+      const firstOther = tour.find((el) => el !== currentContainer);
+      return firstOther || tour[0];
+    }
+
+    if (currentContainer) {
+      const idx = tour.indexOf(currentContainer);
+      if (idx !== -1) {
+        if (tour.length > 1) {
+          const nextIdx = (idx + 1) % tour.length;
+          if (nextIdx === 0) tourCycleCount += 1;
+          return tour[nextIdx];
+        }
+        tourCycleCount += 1;
+        return currentContainer;
+      }
+    }
+    return tour[0];
+  }
+
+  function buildFlightBezier(x0, y0, x3, y3, containerEl, outerReturnSweep = false) {
+    const dx = x3 - x0;
+    const dy = y3 - y0;
+    const dist = Math.hypot(dx, dy);
+    const absDy = Math.abs(dy);
+    const viewW = document.documentElement.clientWidth || window.innerWidth;
+    const botW = stageWrap.offsetWidth || 146;
+
+    let c1x = x0 + dx * 0.16;
+    let c2x = x3 - dx * 0.08;
+
+    // When returning back up to the top of a section grid, arc gracefully around the outer left/right corridor
+    if (outerReturnSweep && dy < -90) {
+      const flankRight = tourCycleCount % 2 === 0;
+      const flankX = flankRight ? Math.max(x0, x3, viewW - botW - 18) : Math.min(x0, x3, 18);
+      c1x = Math.max(12, Math.min(viewW - botW - 12, flankX));
+      c2x = c1x;
+    }
+
+    const c1y =
+      dy < 0
+        ? y0 - Math.min(92, Math.max(46, absDy * 0.25))
+        : y0 - Math.min(54, Math.max(28, absDy * 0.16));
+    const c2y = y3 - Math.min(72, Math.max(36, absDy * 0.2));
+
+    // Slower, cinematic flight pacing (~1.45s to ~3.2s depending on travel distance)
+    const duration = Math.max(1450, Math.min(3200, 1080 + dist * 2.45));
+    return {
+      kind: "fly",
+      p0: { x: x0, y: y0 },
+      c1: { x: c1x, y: c1y },
+      c2: { x: c2x, y: c2y },
+      p3: { x: x3, y: y3 },
+      elapsed: 0,
+      duration,
+      container: containerEl
+    };
+  }
+
+  // Append slow multi-stop strolls + curious inspection pauses along wide container ledges
+  function appendScenicLedgeWalk(queue, el, startX, endX, y) {
+    const span = endX - startX;
+    if (Math.abs(span) < 16) return;
+
+    const isWide = Math.abs(span) >= 135;
+    if (isWide && !el.classList.contains("hero-metrics-bar")) {
+      const midX = startX + span * 0.52;
+      queue.push({ kind: "walk", x: midX, y, speed: 34 });
+      queue.push({ kind: "pause", elapsed: 0, duration: 680, lookRy: span > 0 ? 12 : -12, lookRx: 4 });
+      queue.push({ kind: "walk", x: endX, y, speed: 34 });
+    } else {
+      queue.push({ kind: "walk", x: endX, y, speed: 36 });
+    }
+  }
+
+  function planPathTo(nextEl) {
+    if (!nextEl || !nextEl.isConnected) return [];
+
+    const b = getContainerBounds(nextEl);
+    const span = b.maxX - b.minX;
+    const queue = [];
+
+    // Case 1: Single visible container patrol (e.g. Hero Highlights outer wings <-> center-adjacent walks + sweeping air arc)
+    if (nextEl === currentContainer) {
+      if (nextEl.classList.contains("hero-metrics-bar")) {
+        const onRightHalf = curX > b.minX + span * 0.5;
+        heroWingSide = onRightHalf ? -1 : 1;
+        const outerEdge = onRightHalf ? b.minX + span * 0.94 : b.minX + span * 0.06;
+        const oppOuter = onRightHalf ? b.minX + span * 0.06 : b.minX + span * 0.94;
+        const oppInner = onRightHalf ? b.minX + span * 0.2 : b.minX + span * 0.8;
+
+        // First stroll slowly out to the outer wing corner, pause & glance, fly high over centered Hero CTAs, then stroll along opposite wing
+        const shouldWalkOut = Math.abs(outerEdge - curX) > 12;
+        const launchFromX = shouldWalkOut ? outerEdge : curX;
+        if (shouldWalkOut) {
+          queue.push({ kind: "walk", x: outerEdge, y: b.y, speed: 34 });
+          queue.push({ kind: "pause", elapsed: 0, duration: 650, lookRy: onRightHalf ? -12 : 12, lookRx: 2 });
+        }
+        const flight = buildFlightBezier(launchFromX, b.y, oppOuter, b.y, nextEl, false);
+        flight.c1.y = b.y - 105;
+        flight.c2.y = b.y - 105;
+        flight.duration = Math.max(1650, Math.min(2700, 1200 + Math.abs(oppOuter - launchFromX) * 1.65));
+        queue.push(flight);
+        queue.push({ kind: "pause", elapsed: 0, duration: 520, lookRy: onRightHalf ? 10 : -10, lookRx: 3 });
+        queue.push({ kind: "walk", x: oppInner, y: b.y, speed: 32 });
+        return queue;
+      } else if (span >= 40) {
+        const nextX = curX > b.minX + span * 0.5 ? b.minX + span * 0.16 : b.minX + span * 0.84;
+        appendScenicLedgeWalk(queue, nextEl, curX, nextX, b.y);
+        return queue;
+      }
+      return queue;
+    }
+
+    const sameRow = Math.abs(b.y - curY) <= 14;
+    const movingRight = b.cx >= curX;
+
+    // Case 2: Adjacent container on the SAME horizontal row -> slow ledge walk to edge -> floaty gutter hop -> slow scenic settle
+    if (sameRow && currentContainer && currentContainer.isConnected) {
+      const a = getContainerBounds(currentContainer);
+      const exitX = movingRight ? a.maxX : a.minX;
+      const enterX = movingRight ? b.minX : b.maxX;
+      const restX = getSafeRestX(nextEl, movingRight ? -1 : 1);
+
+      if (Math.abs(exitX - curX) > 10) {
+        queue.push({ kind: "walk", x: exitX, y: a.y, speed: 40 });
+      }
+      const hopDist = Math.hypot(enterX - exitX, b.y - a.y);
+      queue.push({
+        kind: "hop",
+        x0: exitX,
+        y0: a.y,
+        x1: enterX,
+        y1: b.y,
+        apexHeight: Math.min(24, Math.max(14, hopDist * 0.3)),
+        elapsed: 0,
+        duration: Math.max(560, Math.min(820, 440 + hopDist * 2.6))
+      });
+      if (Math.abs(restX - enterX) > 10) {
+        appendScenicLedgeWalk(queue, nextEl, enterX, restX, b.y);
+      }
+      return queue;
+    }
+
+    // Case 3: Cross-row / perimeter flight -> walk to departure corner -> slow curved Iron Man flight -> slow scenic patrol on destination
+    const entryEdgeX = getSafeRestX(nextEl, movingRight ? -1 : 1);
+    const farSideX =
+      span >= 95 && !nextEl.classList.contains("timeline-entry") && !nextEl.classList.contains("hero-metrics-bar")
+        ? getSafeRestX(nextEl, movingRight ? 1 : -1)
+        : entryEdgeX;
+
+    let launchX = curX;
+    let launchY = curY;
+
+    const maxFlightGap = Math.max(window.innerHeight * 0.95, 560);
+    if (Math.abs(b.y - curY) > maxFlightGap) {
+      launchY = b.y > curY ? Math.max(0, window.scrollY - 190) : window.scrollY + window.innerHeight + 70;
+      launchX = Math.max(24, Math.min((document.documentElement.clientWidth || 900) - 180, entryEdgeX + (movingRight ? -90 : 90)));
+      curX = launchX;
+      curY = launchY;
+    } else if (currentContainer && currentContainer.isConnected) {
+      const a = getContainerBounds(currentContainer);
+      const edgeCandidate = Math.max(a.minX, Math.min(a.maxX, movingRight ? a.maxX - 8 : a.minX + 8));
+      if (Math.abs(edgeCandidate - curX) > 16 && Math.abs(edgeCandidate - curX) < 360) {
+        queue.push({ kind: "walk", x: edgeCandidate, y: a.y, speed: 40 });
+        queue.push({ kind: "pause", elapsed: 0, duration: 420, lookRy: movingRight ? 14 : -14, lookRx: b.y < a.y ? 10 : -8 });
+        launchX = edgeCandidate;
+        launchY = a.y;
+      }
+    }
+
+    const isLoopUpReturn = b.y < launchY - 90;
+    queue.push(buildFlightBezier(launchX, launchY, entryEdgeX, b.y, nextEl, isLoopUpReturn));
+
+    // After touching down on a wide container, calmly stroll partway across its ledge as part of the path
+    if (Math.abs(farSideX - entryEdgeX) >= 32) {
+      queue.push({ kind: "pause", elapsed: 0, duration: 540, lookRy: farSideX > entryEdgeX ? 10 : -10, lookRx: 2 });
+      appendScenicLedgeWalk(queue, nextEl, entryEdgeX, farSideX, b.y);
+    }
+    return queue;
+  }
+
+  function scheduleWander(delayOverride = null) {
     clearWander();
     if (prefersReduced || isMinimized || isHoveringBot || isChatOpen()) return;
 
-    const wait = 2600 + Math.random() * 2400;
+    const wait = typeof delayOverride === "number" ? delayOverride : 1650 + Math.random() * 900;
     wanderTimer = setTimeout(() => {
       if (isMinimized || prefersReduced || isHoveringBot || isChatOpen()) return;
-
-      // 35% horizontal walk on wide container ledges, 65% fly/walk to another random container (often up/down)
-      const b = currentContainer && currentContainer.isConnected ? getContainerBounds(currentContainer) : null;
-      const canStrollWide = b && b.maxX - b.minX >= 48;
-      if (canStrollWide && Math.random() < 0.35) {
-        const spot = computeRandomSpot(currentContainer);
-        idleLookRy = spot.x >= curX ? 14 : -14;
-        walkTo(spot.x, spot.y, 62);
+      const nextEl = pickNextTourContainer(false);
+      if (nextEl) {
+        goToContainer(nextEl, false);
       } else {
-        const nextEl = pickRandomContainer(true);
-        if (nextEl) {
-          goToContainer(nextEl, false);
-        } else if (currentContainer && currentContainer.isConnected) {
-          const spot = computeRandomSpot(currentContainer);
-          walkTo(spot.x, spot.y, 62);
-        } else {
-          idleLookRy = idleLookRy > 0 ? -12 : 12;
-          scheduleAnimation();
-          scheduleWander();
-        }
+        idleLookRy = idleLookRy > 0 ? -10 : 10;
+        scheduleAnimation();
+        scheduleWander();
       }
     }, wait);
   }
@@ -1841,17 +2040,20 @@ function initAstroBot() {
     stageWrap.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY - arcLift).toFixed(1)}px, 0)`;
     updateBubblePlacement(curX, curY - window.scrollY);
 
-    if (isRocketFlight) {
-      // Airborne Iron-Man jet posture: clear inline walk styles so CSS flight pose + booster jets take over
+    if (isRocketFlight || isHopping) {
       legL.style.transform = "";
       legR.style.transform = "";
       armL.style.transform = "";
       armR.style.transform = "";
       floatRig.style.transform = "";
       if (floorShadow) {
-        const airborneRatio = Math.min(1, Math.abs(targetY - curY) / 140);
-        const shScale = Math.max(0.45, 0.85 - airborneRatio * 0.35);
-        floorShadow.style.opacity = Math.max(0.18, 0.72 - airborneRatio * 0.48).toFixed(2);
+        const airborneRatio = isHopping
+          ? Math.min(1, arcLift / 26)
+          : activeWp && activeWp.kind === "fly"
+            ? Math.sin(Math.min(1, activeWp.elapsed / activeWp.duration) * Math.PI)
+            : 0.5;
+        const shScale = Math.max(0.42, 0.88 - airborneRatio * 0.42);
+        floorShadow.style.opacity = Math.max(0.16, 0.72 - airborneRatio * 0.5).toFixed(2);
         floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
       }
     } else {
@@ -1860,24 +2062,24 @@ function initAstroBot() {
       const cosP = Math.cos(walkPhase);
 
       if (s > 0.008) {
-        const liftL = Math.max(0, sinP) * 8.5 * s;
-        const liftR = Math.max(0, -sinP) * 8.5 * s;
-        const swingL = cosP * 20 * s * facingDir;
-        const swingR = -cosP * 20 * s * facingDir;
-        const stepBounce = Math.abs(sinP) * 4.2 * s;
-        const hipRoll = cosP * 2.6 * s;
+        const liftL = Math.max(0, sinP) * 7.8 * s;
+        const liftR = Math.max(0, -sinP) * 7.8 * s;
+        const swingL = cosP * 18 * s * facingDir;
+        const swingR = -cosP * 18 * s * facingDir;
+        const stepBounce = Math.abs(sinP) * 3.6 * s;
+        const hipRoll = cosP * 2.2 * s;
 
         legL.style.transform = `translateY(${(-liftL).toFixed(2)}px) rotate(${swingL.toFixed(2)}deg)`;
         legR.style.transform = `translateY(${(-liftR).toFixed(2)}px) rotate(${swingR.toFixed(2)}deg)`;
-        armL.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+        armL.style.transform = `rotate(${(-cosP * 13 * s * facingDir).toFixed(2)}deg)`;
         if (!isHoveringBot && !botBtn.classList.contains("is-reacting")) {
-          armR.style.transform = `rotate(${(-cosP * 14 * s * facingDir).toFixed(2)}deg)`;
+          armR.style.transform = `rotate(${(-cosP * 13 * s * facingDir).toFixed(2)}deg)`;
         } else {
           armR.style.transform = "";
         }
         floatRig.style.transform = `translate3d(0, ${(-stepBounce).toFixed(2)}px, 0) rotateZ(${hipRoll.toFixed(2)}deg)`;
         if (floorShadow) {
-          const shScale = Math.max(0.75, 1 - stepBounce * 0.035 - arcLift * 0.008);
+          const shScale = Math.max(0.76, 1 - stepBounce * 0.035);
           floorShadow.style.opacity = "";
           floorShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(3)})`;
         }
@@ -1894,11 +2096,12 @@ function initAstroBot() {
       }
     }
 
-    // Smooth 3D head & torso turn (aerodynamic Iron-Man bank during up/down flights, walk direction on ledge)
-    tiltRig.style.transform = `rotateX(${(curRx * 0.48).toFixed(2)}deg) rotateY(${(curRy * 0.55).toFixed(2)}deg) rotateZ(${curTiltZ.toFixed(2)}deg)`;
-    headRig.style.transform = `translateZ(10px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
-    const ex = Math.max(-7.5, Math.min(7.5, curRy * 0.32));
-    const ey = Math.max(-4.5, Math.min(4.5, -curRx * 0.28));
+    tiltRig.style.transform = `rotateX(${curBodyRx.toFixed(2)}deg) rotateY(${curBodyRy.toFixed(2)}deg) rotateZ(${curTiltZ.toFixed(2)}deg)`;
+    headRig.style.transform = `translateZ(10px) rotateX(${curHeadRx.toFixed(2)}deg) rotateY(${curHeadRy.toFixed(2)}deg)`;
+    const totalEyeRx = curBodyRx + curHeadRx;
+    const totalEyeRy = curBodyRy + curHeadRy;
+    const ex = Math.max(-8, Math.min(8, totalEyeRy * 0.28));
+    const ey = Math.max(-5, Math.min(5, -totalEyeRx * 0.24));
     eyeTrack.style.transform = `translate(${ex.toFixed(2)}px, ${ey.toFixed(2)}px)`;
   }
 
@@ -1906,8 +2109,7 @@ function initAstroBot() {
     if (!sparkLayer || prefersReduced || isMinimized || sparkLayer.childElementCount >= 10) return;
     const w = stageWrap.offsetWidth || 146;
     const h = stageWrap.offsetHeight || 178;
-    const fromLeftBoot = Math.random() < 0.5;
-    const xPct = fromLeftBoot ? 0.38 : 0.62;
+    const xPct = Math.random() < 0.5 ? 0.38 : 0.62;
     const spark = document.createElement("span");
     spark.className = "astro-spark";
     spark.style.left = `${(w * xPct + (Math.random() - 0.5) * 10).toFixed(1)}px`;
@@ -1924,6 +2126,11 @@ function initAstroBot() {
     botBtn.classList.remove("is-rocket-flight", "is-flying-up", "is-flying-down");
   }
 
+  function clearHopClasses() {
+    isHopping = false;
+    botBtn.classList.remove("is-hopping");
+  }
+
   function clearTrailClasses() {
     botBtn.classList.remove("bot-trail-left", "bot-trail-right");
   }
@@ -1933,7 +2140,18 @@ function initAstroBot() {
     void botBtn.offsetWidth;
     botBtn.classList.add("is-landing");
     clearTimeout(landTimer);
-    landTimer = setTimeout(() => botBtn.classList.remove("is-landing"), 290);
+    landTimer = setTimeout(() => botBtn.classList.remove("is-landing"), 320);
+  }
+
+  function evalCubicBezier(p0, c1, c2, p3, t) {
+    const mt = 1 - t;
+    const mt2 = mt * mt;
+    const t2 = t * t;
+    const x = mt2 * mt * p0.x + 3 * mt2 * t * c1.x + 3 * mt * t2 * c2.x + t2 * t * p3.x;
+    const y = mt2 * mt * p0.y + 3 * mt2 * t * c1.y + 3 * mt * t2 * c2.y + t2 * t * p3.y;
+    const vx = 3 * mt2 * (c1.x - p0.x) + 6 * mt * t * (c2.x - c1.x) + 3 * t2 * (p3.x - c2.x);
+    const vy = 3 * mt2 * (c1.y - p0.y) + 6 * mt * t * (c2.y - c1.y) + 3 * t2 * (p3.y - c2.y);
+    return { x, y, vx, vy };
   }
 
   function tick(now) {
@@ -1946,117 +2164,238 @@ function initAstroBot() {
     const dt = lastFrameAt ? Math.min(0.05, (now - lastFrameAt) / 1000) : 0.016;
     lastFrameAt = now;
 
-    const dx = targetX - curX;
-    const dy = targetY - curY;
-    const dist = Math.hypot(dx, dy);
+    if (!activeWp && waypointQueue.length) {
+      activeWp = waypointQueue.shift();
+      if (activeWp.kind === "fly") {
+        spawnJetSpark();
+      }
+    }
+
     let arcLift = 0;
+    let isMoving = Boolean(activeWp);
+    let curveVx = 0;
 
-    if (dist > 1.2) {
-      if (Math.abs(dx) > 4) {
-        facingDir = dx >= 0 ? 1 : -1;
-      }
-      if (Math.abs(dx) > 6) {
-        botBtn.classList.toggle("bot-trail-left", dx > 0);
-        botBtn.classList.toggle("bot-trail-right", dx < 0);
-      } else {
+    if (activeWp) {
+      if (activeWp.kind === "pause") {
+        isWalking = false;
+        botBtn.classList.remove("is-walking");
+        clearFlightClasses();
+        clearHopClasses();
         clearTrailClasses();
-      }
-
-      if (isRocketFlight) {
-        // Iron-Man vertical booster flight: smooth takeoff thrust -> mid-air cruise -> retro-brake landing
-        const progress = 1 - Math.min(1, dist / Math.max(stepArcTotalDist, 1));
-        const thrustEnvelope = 0.55 + Math.sin(progress * Math.PI) * 0.72;
-        const brakeEase = dist < 44 ? 0.35 + (dist / 44) * 0.65 : 1;
-        const flySpeed = maxMoveSpeed * thrustEnvelope * brakeEase;
-        const step = Math.min(dist, flySpeed * dt);
-        curX += (dx / dist) * step;
-        curY += (dy / dist) * step;
+        strideStrength += (0 - strideStrength) * Math.min(1, dt * 10);
+        if (strideStrength < 0.01) {
+          strideStrength = 0;
+          walkPhase = 0;
+        }
+        idleLookRy = activeWp.lookRy;
+        idleLookRx = activeWp.lookRx;
+        activeWp.elapsed += dt * 1000;
+        if (activeWp.elapsed >= activeWp.duration) {
+          activeWp = null;
+        }
+      } else if (activeWp.kind === "walk") {
+        clearFlightClasses();
+        clearHopClasses();
+        const dx = activeWp.x - curX;
+        const dy = activeWp.y - curY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1.2) {
+          isWalking = true;
+          botBtn.classList.add("is-walking");
+          if (Math.abs(dx) > 3) facingDir = dx >= 0 ? 1 : -1;
+          if (Math.abs(dx) > 5) {
+            botBtn.classList.toggle("bot-trail-left", dx > 0);
+            botBtn.classList.toggle("bot-trail-right", dx < 0);
+          } else {
+            clearTrailClasses();
+          }
+          const easeSpeed = dist < 24 ? activeWp.speed * (0.45 + (dist / 24) * 0.55) : activeWp.speed;
+          const step = Math.min(dist, easeSpeed * dt);
+          curX += (dx / dist) * step;
+          curY += (dy / dist) * step;
+          walkPhase += Math.max(4.0, Math.min(6.4, easeSpeed * 0.135)) * dt;
+          strideStrength += (1 - strideStrength) * Math.min(1, dt * 9);
+        } else {
+          curX = activeWp.x;
+          curY = activeWp.y;
+          isWalking = false;
+          botBtn.classList.remove("is-walking");
+          activeWp = null;
+        }
+      } else if (activeWp.kind === "hop") {
+        isWalking = false;
+        botBtn.classList.remove("is-walking");
+        clearFlightClasses();
+        isHopping = true;
+        botBtn.classList.add("is-hopping");
         strideStrength = 0;
         walkPhase = 0;
-        if (now - lastSparkAt > 78) {
+
+        activeWp.elapsed += dt * 1000;
+        const u = Math.min(1, activeWp.elapsed / activeWp.duration);
+        const p = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        const dir = activeWp.x1 >= activeWp.x0 ? 1 : -1;
+        facingDir = dir;
+        botBtn.classList.toggle("bot-trail-left", dir > 0);
+        botBtn.classList.toggle("bot-trail-right", dir < 0);
+
+        curX = activeWp.x0 + (activeWp.x1 - activeWp.x0) * p;
+        curY = activeWp.y0 + (activeWp.y1 - activeWp.y0) * p;
+        arcLift = Math.sin(p * Math.PI) * activeWp.apexHeight;
+
+        if (u >= 1) {
+          curX = activeWp.x1;
+          curY = activeWp.y1;
+          arcLift = 0;
+          clearHopClasses();
+          activeWp = null;
+        }
+      } else if (activeWp.kind === "fly") {
+        isWalking = false;
+        botBtn.classList.remove("is-walking");
+        clearHopClasses();
+        strideStrength = 0;
+        walkPhase = 0;
+
+        activeWp.elapsed += dt * 1000;
+        const u = Math.min(1, activeWp.elapsed / activeWp.duration);
+        const t = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        const pt = evalCubicBezier(activeWp.p0, activeWp.c1, activeWp.c2, activeWp.p3, t);
+        curX = pt.x;
+        curY = pt.y;
+        curveVx = pt.vx;
+
+        if (Math.abs(pt.vx) > 12) {
+          facingDir = pt.vx >= 0 ? 1 : -1;
+          botBtn.classList.toggle("bot-trail-left", pt.vx > 0);
+          botBtn.classList.toggle("bot-trail-right", pt.vx < 0);
+        }
+
+        // Dynamic flight attitude: boost upward while climbing (vy < 18) -> switch to hover-brake before landing (vy >= 18)
+        isRocketFlight = true;
+        flightDir = pt.vy < 18 ? -1 : 1;
+        botBtn.classList.add("is-rocket-flight");
+        botBtn.classList.toggle("is-flying-up", flightDir < 0);
+        botBtn.classList.toggle("is-flying-down", flightDir > 0);
+
+        if (now - lastSparkAt > 92) {
           lastSparkAt = now;
           spawnJetSpark();
         }
-      } else {
-        isWalking = true;
-        botBtn.classList.add("is-walking");
-        const easeSpeed = dist < 32 ? maxMoveSpeed * (0.4 + (dist / 32) * 0.6) : maxMoveSpeed;
-        const step = Math.min(dist, easeSpeed * dt);
-        curX += (dx / dist) * step;
-        curY += (dy / dist) * step;
 
-        const verticalSpan = Math.abs(targetY - stepArcStartY);
-        if (verticalSpan > 6 && stepArcTotalDist > 10) {
-          const progress = 1 - Math.min(1, dist / stepArcTotalDist);
-          arcLift = Math.sin(progress * Math.PI) * Math.min(8, verticalSpan * 0.35);
+        if (u >= 1) {
+          curX = activeWp.p3.x;
+          curY = activeWp.p3.y;
+          clearFlightClasses();
+          triggerTouchdown();
+          activeWp = null;
         }
+      }
 
-        const cadence = Math.max(5.2, Math.min(11.5, easeSpeed * 0.082));
-        walkPhase += cadence * dt;
-        strideStrength += (1 - strideStrength) * Math.min(1, dt * 14);
+      if (!activeWp && !waypointQueue.length) {
+        isMoving = false;
+        clearTrailClasses();
+        idleLookRy = Math.random() < 0.5 ? -8 : 8;
+        idleLookRx = 2;
+        scheduleWander();
       }
     } else {
-      curX = targetX;
-      curY = targetY;
+      isWalking = false;
+      botBtn.classList.remove("is-walking");
       clearTrailClasses();
-      if (isRocketFlight) {
-        clearFlightClasses();
-        triggerTouchdown();
-        idleLookRy = Math.random() < 0.5 ? -8 : 8;
-        idleLookRx = 2;
-        scheduleWander();
-      } else if (isWalking) {
-        isWalking = false;
-        botBtn.classList.remove("is-walking");
-        // Curious glance left/right on arrival
-        idleLookRy = Math.random() < 0.5 ? -8 : 8;
-        idleLookRx = 2;
-        scheduleWander();
-      }
-      strideStrength += (0 - strideStrength) * Math.min(1, dt * 14);
+      strideStrength += (0 - strideStrength) * Math.min(1, dt * 10);
       if (strideStrength < 0.01) {
         strideStrength = 0;
         walkPhase = 0;
       }
     }
 
-    const goalRx = isChatOpen()
-      ? 1
-      : isRocketFlight
-        ? flightDir < 0
-          ? 14
-          : -10
+    // Body attitude stays purely aligned to locomotion (never tilts toward cursor)
+    const goalBodyRx = isRocketFlight
+      ? flightDir < 0
+        ? 11
+        : -8
+      : isHopping
+        ? 3
         : isWalking
-          ? -4
-          : idleLookRx;
-    const goalRy = isChatOpen()
-      ? 0
-      : isRocketFlight
-        ? facingDir * 15
+          ? -3
+          : 0;
+    const goalBodyRy = isRocketFlight
+      ? facingDir * 10
+      : isHopping
+        ? facingDir * 14
         : isWalking
-          ? facingDir * 24
-          : idleLookRy;
-    const goalTiltZ = isRocketFlight ? facingDir * (flightDir < 0 ? 7.5 : 4.5) : 0;
+          ? facingDir * 12
+          : 0;
+    const goalTiltZ = isRocketFlight
+      ? Math.max(-10, Math.min(10, (curveVx / 480) * 9))
+      : isHopping
+        ? facingDir * 3.5
+        : 0;
 
-    curRx += (goalRx - curRx) * Math.min(1, dt * 10);
-    curRy += (goalRy - curRy) * Math.min(1, dt * 10);
-    curTiltZ += (goalTiltZ - curTiltZ) * Math.min(1, dt * 10);
+    curBodyRx += (goalBodyRx - curBodyRx) * Math.min(1, dt * 7);
+    curBodyRy += (goalBodyRy - curBodyRy) * Math.min(1, dt * 7);
+    curTiltZ += (goalTiltZ - curTiltZ) * Math.min(1, dt * 7);
+
+    // Only the head & recessed LED eyes orient toward the mouse pointer
+    let goalHeadRx;
+    let goalHeadRy;
+    if (hasPointer && finePointer && !prefersReduced) {
+      const botW = stageWrap.offsetWidth || 146;
+      const botH = stageWrap.offsetHeight || 178;
+      const headScreenX = curX - window.scrollX + botW * 0.5;
+      const headScreenY = curY - arcLift - window.scrollY + botH * 0.38;
+      const dx = pointerX - headScreenX;
+      const dy = pointerY - headScreenY;
+      const focal = 340;
+      const worldHeadRy = Math.max(-34, Math.min(34, (Math.atan2(dx, focal) * 180) / Math.PI));
+      const worldHeadRx = Math.max(-22, Math.min(24, (-Math.atan2(dy, focal) * 180) / Math.PI));
+      goalHeadRy = Math.max(-40, Math.min(40, worldHeadRy - curBodyRy));
+      goalHeadRx = Math.max(-28, Math.min(28, worldHeadRx - curBodyRx));
+    } else {
+      goalHeadRx = isChatOpen()
+        ? 1
+        : isRocketFlight
+          ? flightDir < 0
+            ? 5
+            : -4
+          : isHopping
+            ? 2
+            : isWalking
+              ? -2
+              : idleLookRx;
+      goalHeadRy = isChatOpen()
+        ? 0
+        : isRocketFlight || isWalking || isHopping
+          ? facingDir * 10
+          : idleLookRy;
+    }
+
+    const headLerp = Math.min(1, dt * (hasPointer ? 11 : 7));
+    curHeadRx += (goalHeadRx - curHeadRx) * headLerp;
+    curHeadRy += (goalHeadRy - curHeadRy) * headLerp;
 
     applyPose(arcLift);
 
     const needsMore =
-      dist > 1.2 ||
+      isMoving ||
+      Boolean(activeWp) ||
+      waypointQueue.length > 0 ||
       strideStrength > 0.01 ||
-      Math.abs(goalRx - curRx) > 0.08 ||
-      Math.abs(goalRy - curRy) > 0.08 ||
-      Math.abs(goalTiltZ - curTiltZ) > 0.08;
+      Math.abs(goalBodyRx - curBodyRx) > 0.08 ||
+      Math.abs(goalBodyRy - curBodyRy) > 0.08 ||
+      Math.abs(goalTiltZ - curTiltZ) > 0.08 ||
+      Math.abs(goalHeadRx - curHeadRx) > 0.08 ||
+      Math.abs(goalHeadRy - curHeadRy) > 0.08;
 
     if (needsMore) {
       animRaf = requestAnimationFrame(tick);
     } else {
-      curRx = goalRx;
-      curRy = goalRy;
+      curBodyRx = goalBodyRx;
+      curBodyRy = goalBodyRy;
       curTiltZ = goalTiltZ;
+      curHeadRx = goalHeadRx;
+      curHeadRy = goalHeadRy;
       applyPose(0);
       animRaf = null;
       lastFrameAt = 0;
@@ -2070,69 +2409,48 @@ function initAstroBot() {
     }
   }
 
-  function walkTo(nx, ny, speed = 62) {
-    targetX = nx;
-    targetY = ny;
-    stepArcStartY = curY;
-    const dy = ny - curY;
-    stepArcTotalDist = Math.max(1, Math.hypot(nx - curX, dy));
-    maxMoveSpeed = speed;
-
-    if (Math.abs(dy) > 12) {
-      // Trigger Iron-Man jet flight whenever climbing UP or descending DOWN
-      isWalking = false;
-      botBtn.classList.remove("is-walking");
-      isRocketFlight = true;
-      flightDir = dy < 0 ? -1 : 1;
-      botBtn.classList.add("is-rocket-flight");
-      botBtn.classList.toggle("is-flying-up", flightDir < 0);
-      botBtn.classList.toggle("is-flying-down", flightDir > 0);
-      spawnJetSpark();
-    } else {
-      clearFlightClasses();
-    }
-
-    scheduleAnimation();
-  }
-
   function goToContainer(el, instant = false) {
     if (!el || !el.isConnected || isMinimized) return;
 
-    if (currentContainer && currentContainer !== el) {
-      currentContainer.removeAttribute("data-bot-perched");
+    const prevEl = currentContainer;
+    if (prevEl && prevEl !== el) {
+      prevEl.removeAttribute("data-bot-perched");
     }
     currentContainer = el;
     currentContainer.setAttribute("data-bot-perched", "true");
 
-    const spot = computeRandomSpot(el);
     if (instant || prefersReduced) {
-      curX = spot.x;
-      curY = spot.y;
-      targetX = spot.x;
-      targetY = spot.y;
+      waypointQueue = [];
+      activeWp = null;
+      const b = getContainerBounds(el);
+      const restX = getSafeRestX(el, 0);
+      curX = restX;
+      curY = b.y;
       isWalking = false;
       clearFlightClasses();
+      clearHopClasses();
       clearTrailClasses();
       strideStrength = 0;
       botBtn.classList.remove("is-walking");
       applyPose(0);
       if (!prefersReduced) scheduleWander();
-    } else {
-      const dy = spot.y - curY;
-      const isVerticalJump = Math.abs(dy) > 12;
-      // If user scrolled far away, launch from just off the top/bottom viewport edge so Iron-Man flight happens right in view
-      const maxFlightGap = Math.max(window.innerHeight * 0.95, 560);
-      if (isVerticalJump && Math.abs(dy) > maxFlightGap) {
-        curY = dy > 0 ? Math.max(0, window.scrollY - 210) : window.scrollY + window.innerHeight + 60;
-        curX = spot.x + (Math.random() < 0.5 ? -80 : 80);
-      }
-      const dist = Math.hypot(spot.x - curX, spot.y - curY);
-      const speed = isVerticalJump
-        ? Math.max(130, Math.min(340, 130 + dist * 0.28))
-        : Math.max(62, Math.min(180, 62 + dist * 0.2));
-      clearWander();
-      walkTo(spot.x, spot.y, speed);
+      return;
     }
+
+    // Temporarily restore prevEl reference so planPathTo can read departure edge cleanly
+    const savedCur = currentContainer;
+    currentContainer = prevEl;
+    const nextQueue = planPathTo(el);
+    currentContainer = savedCur;
+
+    waypointQueue = nextQueue;
+    activeWp = null;
+    clearWander();
+    if (!waypointQueue.length) {
+      scheduleWander();
+      return;
+    }
+    scheduleAnimation();
   }
 
   function syncVisibleArea(instant = false) {
@@ -2144,22 +2462,43 @@ function initAstroBot() {
         return;
       }
     }
-    const nextEl = pickRandomContainer(true, !instant);
+    const nextEl = pickNextTourContainer(!instant);
     if (nextEl) goToContainer(nextEl, instant);
   }
 
-  // Only pause wandering while pointer rests directly on the bot so clicking it is effortless
+  // Track pointer with ONLY the head while keeping hover-pause effortless for clicking
   if (finePointer) {
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        hasPointer = true;
+        if (!isMinimized && !prefersReduced) scheduleAnimation();
+      },
+      { passive: true }
+    );
+    document.addEventListener("mouseleave", () => {
+      hasPointer = false;
+      if (!isMinimized && !prefersReduced) scheduleAnimation();
+    });
+    window.addEventListener("blur", () => {
+      hasPointer = false;
+      if (!isMinimized && !prefersReduced) scheduleAnimation();
+    });
     stageWrap.addEventListener("pointerenter", () => {
       isHoveringBot = true;
       clearWander();
-      idleLookRx = 0;
-      idleLookRy = 0;
-      scheduleAnimation();
+      if (!activeWp && !waypointQueue.length) {
+        idleLookRx = 0;
+        idleLookRy = 0;
+        scheduleAnimation();
+      }
     });
     stageWrap.addEventListener("pointerleave", () => {
       isHoveringBot = false;
-      if (!isWalking && !isChatOpen()) scheduleWander();
+      if (!activeWp && !waypointQueue.length && !isChatOpen()) scheduleWander();
     });
   }
 
@@ -2168,6 +2507,7 @@ function initAstroBot() {
     () => {
       if (isMinimized) return;
       updateBubblePlacement(curX, curY - window.scrollY);
+      if (hasPointer && finePointer && !prefersReduced) scheduleAnimation();
       clearTimeout(scrollSyncTimer);
       scrollSyncTimer = setTimeout(() => {
         if (isChatOpen()) return;
@@ -2201,7 +2541,7 @@ function initAstroBot() {
         setTimeout(() => {
           if (currentContainer && !currentContainer.isConnected) {
             currentContainer = null;
-            const nextEl = pickRandomContainer(true);
+            const nextEl = pickNextTourContainer(true);
             if (nextEl) goToContainer(nextEl, false);
           }
         }, 40);
@@ -2271,9 +2611,9 @@ function initAstroBot() {
       };
     }
 
-    if (q.includes("walk") || q.includes("move") || q.includes("roam") || q.includes("stop")) {
+    if (q.includes("walk") || q.includes("move") || q.includes("roam") || q.includes("stop") || q.includes("fly")) {
       return {
-        text: "I love walking across the page on my own! Close this chat box anytime and I'll hop back to strolling randomly around the containers."
+        text: "I follow your pointer with my head as I patrol along each row of cards, hop cleanly across gaps, and fire my boosters between rows! Close this chat anytime and I'll resume my tour."
       };
     }
 
@@ -2410,11 +2750,11 @@ function initAstroBot() {
     if (!bubble) return;
     if (open) {
       clearWander();
-      targetX = curX;
-      targetY = curY;
-      stepArcStartY = curY;
+      waypointQueue = [];
+      activeWp = null;
       isWalking = false;
       clearFlightClasses();
+      clearHopClasses();
       clearTrailClasses();
       botBtn.classList.remove("is-walking");
       if (bubbleBadge) bubbleBadge.textContent = "ML-BOT · CHATTING";
@@ -2442,7 +2782,7 @@ function initAstroBot() {
       setTimeout(() => {
         if (!bubble.classList.contains("open")) bubble.hidden = true;
       }, 190);
-      if (!isWalking) scheduleWander();
+      if (!activeWp && !waypointQueue.length) scheduleWander();
     }
   }
 
@@ -2477,6 +2817,8 @@ function initAstroBot() {
       e.stopPropagation();
       isMinimized = true;
       clearWander();
+      waypointQueue = [];
+      activeWp = null;
       setBubbleOpen(false);
       if (currentContainer) currentContainer.removeAttribute("data-bot-perched");
       dock.classList.add("is-minimized");
@@ -2501,6 +2843,26 @@ function initAstroBot() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && bubble && !bubble.hidden) {
       setBubbleOpen(false);
+    }
+  });
+
+  // Keep boots locked cleanly onto cards after CSS scroll-reveal slide-up completes
+  document.addEventListener("transitionend", (e) => {
+    if (
+      !isMinimized &&
+      !activeWp &&
+      !waypointQueue.length &&
+      currentContainer &&
+      currentContainer.isConnected &&
+      e.target instanceof Element &&
+      e.target.hasAttribute("data-reveal") &&
+      e.target.contains(currentContainer)
+    ) {
+      const b = getContainerBounds(currentContainer);
+      if (Math.abs(b.y - curY) > 1 && Math.abs(b.y - curY) < 40) {
+        curY = b.y;
+        applyPose(0);
+      }
     }
   });
 

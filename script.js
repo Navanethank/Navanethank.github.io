@@ -1787,7 +1787,7 @@ function initAstroBot() {
     clearWander();
     if (prefersReduced || isMinimized || isHoveringBot || isChatOpen()) return;
 
-    const wait = 1600 + Math.random() * 1900;
+    const wait = 3000 + Math.random() * 2800;
     wanderTimer = setTimeout(() => {
       if (isMinimized || prefersReduced || isHoveringBot || isChatOpen()) return;
 
@@ -1797,14 +1797,14 @@ function initAstroBot() {
       if (canStrollWide && Math.random() < 0.45) {
         const spot = computeRandomSpot(currentContainer);
         idleLookRy = spot.x >= curX ? 14 : -14;
-        walkTo(spot.x, spot.y, 118);
+        walkTo(spot.x, spot.y, 62);
       } else {
         const nextEl = pickRandomContainer(true);
         if (nextEl) {
           goToContainer(nextEl, false);
         } else if (currentContainer && currentContainer.isConnected) {
           const spot = computeRandomSpot(currentContainer);
-          walkTo(spot.x, spot.y, 115);
+          walkTo(spot.x, spot.y, 62);
         } else {
           idleLookRy = idleLookRy > 0 ? -12 : 12;
           scheduleAnimation();
@@ -1884,7 +1884,7 @@ function initAstroBot() {
         facingDir = dx >= 0 ? 1 : -1;
       }
 
-      const easeSpeed = dist < 26 ? maxMoveSpeed * (0.35 + (dist / 26) * 0.65) : maxMoveSpeed;
+      const easeSpeed = dist < 32 ? maxMoveSpeed * (0.4 + (dist / 32) * 0.6) : maxMoveSpeed;
       const step = Math.min(dist, easeSpeed * dt);
       curX += (dx / dist) * step;
       curY += (dy / dist) * step;
@@ -1895,7 +1895,7 @@ function initAstroBot() {
         arcLift = Math.sin(progress * Math.PI) * Math.min(24, verticalSpan * 0.16);
       }
 
-      const cadence = Math.max(7.2, Math.min(15.5, easeSpeed * 0.075));
+      const cadence = Math.max(5.2, Math.min(11.5, easeSpeed * 0.082));
       walkPhase += cadence * dt;
       strideStrength += (1 - strideStrength) * Math.min(1, dt * 14);
     } else {
@@ -1978,7 +1978,7 @@ function initAstroBot() {
       if (!prefersReduced) scheduleWander();
     } else {
       const dist = Math.hypot(spot.x - curX, spot.y - curY);
-      const speed = Math.max(165, Math.min(720, 165 + dist * 0.55));
+      const speed = Math.max(82, Math.min(260, 82 + dist * 0.25));
       clearWander();
       walkTo(spot.x, spot.y, speed);
     }
